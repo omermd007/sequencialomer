@@ -226,8 +226,11 @@ export function createSoloTransport(): SoloTransport {
       configPatch?.turnTimerSec ?? existing?.publicState.config.turnTimerSec ?? 0;
     const seriesLength: RoomConfig['seriesLength'] =
       configPatch?.seriesLength ?? existing?.publicState.config.seriesLength ?? 0;
-    const sequencesToWin: 1 | 2 =
-      configPatch?.sequencesToWin ?? getSequencesToWin(teamCount);
+    const sequencesToWin: 1 | 2 | 3 =
+      configPatch?.sequencesToWin ??
+      (configPatch?.teamCount && configPatch.teamCount !== existing?.publicState.config.teamCount
+        ? getSequencesToWin(teamCount)
+        : (existing?.publicState.config.sequencesToWin ?? getSequencesToWin(teamCount)));
 
     const config: RoomConfig = {
       teamCount,

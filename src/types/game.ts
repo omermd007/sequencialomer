@@ -100,7 +100,7 @@ export type RoomConfig = {
   maxPlayers: 2 | 3 | 4 | 6 | 8 | 9 | 10 | 12;
   turnTimerSec: 0 | 30 | 45 | 60;
   seriesLength: 0 | 1 | 3 | 5;
-  sequencesToWin: 1 | 2;
+  sequencesToWin: 1 | 2 | 3;
 };
 
 export type MoveActionType = 'place' | 'jack-wild' | 'jack-remove' | 'dead-swap';

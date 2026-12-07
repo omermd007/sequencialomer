@@ -165,7 +165,9 @@ export function normalizePublicState(raw: unknown): PublicGameState | null {
         ? (rawConfig.seriesLength as RoomConfig['seriesLength'])
         : 0,
     sequencesToWin:
-      rawConfig.sequencesToWin === 1 || rawConfig.sequencesToWin === 2
+      rawConfig.sequencesToWin === 1 ||
+      rawConfig.sequencesToWin === 2 ||
+      rawConfig.sequencesToWin === 3
         ? rawConfig.sequencesToWin
         : getSequencesToWin(teamCount),
   };
@@ -384,7 +386,12 @@ export async function dealNewMatch(baseState: PublicGameState): Promise<{
 
   const drawPile = shuffled.slice(cursor);
   const now = Date.now();
-  const sequencesToWin = getSequencesToWin(baseState.config.teamCount);
+  const sequencesToWin: 1 | 2 | 3 =
+    baseState.config.sequencesToWin === 1 ||
+    baseState.config.sequencesToWin === 2 ||
+    baseState.config.sequencesToWin === 3
+      ? baseState.config.sequencesToWin
+      : getSequencesToWin(baseState.config.teamCount);
   const turnDeadlineAt =
     baseState.config.turnTimerSec > 0 ? now + baseState.config.turnTimerSec * 1000 : null;
 

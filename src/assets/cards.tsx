@@ -14,8 +14,8 @@ export interface CornerMedallionSvgProps {
   className?: string;
 }
 
-const CRIMSON_INK = '#c81e2b';
-const DEEP_INK = '#141923';
+const CRIMSON_INK = '#d4192a';
+const DEEP_INK = '#111622';
 
 function parseCardCode(code: CardCode): { rank: Rank; suit: Suit; isRed: boolean } {
   const suit = code.slice(-1) as Suit;
@@ -41,7 +41,7 @@ function SuitGlyph({
   opacity?: number;
   inverted?: boolean;
 }) {
-  const scale = size / 24;
+  const scale = size / 22;
   const transform = inverted
     ? `translate(${cx}, ${cy}) rotate(180) scale(${scale})`
     : `translate(${cx}, ${cy}) scale(${scale})`;
@@ -49,354 +49,399 @@ function SuitGlyph({
   return (
     <g transform={transform} fill={color} opacity={opacity}>
       {suit === 'H' && (
-        <path d="M0 9.8C-5.4 5.9-10.2 1.8-10.2-3.4c0-3.2 2.4-5.7 5.5-5.7 2.1 0 3.8 1.1 4.7 2.8C0.9-8 2.6-9.1 4.7-9.1c3.1 0 5.5 2.5 5.5 5.7 0 5.2-4.8 9.3-10.2 13.2z" />
+        <path d="M0 10C-5.5 6-10.4 1.9-10.4-3.4c0-3.3 2.5-5.8 5.6-5.8 2.1 0 3.9 1.1 4.8 2.9.9-1.8 2.7-2.9 4.8-2.9 3.1 0 5.6 2.5 5.6 5.8C10.4 1.9 5.5 6 0 10z" />
       )}
       {suit === 'D' && (
-        <path d="M0-10.8C2.4-6.3 5.7-2.6 9.6 0 5.7 2.6 2.4 6.3 0 10.8-2.4 6.3-5.7 2.6-9.6 0-5.7-2.6-2.4-6.3 0-10.8z" />
+        <path d="M0-11C2.5-6.4 5.9-2.7 9.8 0 5.9 2.7 2.5 6.4 0 11-2.5 6.4-5.9 2.7-9.8 0-5.9-2.7-2.5-6.4 0-11z" />
       )}
       {suit === 'S' && (
-        <path d="M0-10.6C3.9-5.8 9.8-2.1 9.8 2.8c0 2.9-2.2 5-4.9 5-1.7 0-3-.8-3.8-2 .2 2 .9 3.6 2.5 4.8H-3.6c1.6-1.2 2.3-2.8 2.5-4.8-.8 1.2-2.1 2-3.8 2-2.7 0-4.9-2.1-4.9-5 0-4.9 5.9-8.6 9.8-13.4z" />
+        <path d="M0-10.8C4-5.9 10-2.1 10 2.9c0 3-2.2 5.1-5 5.1-1.7 0-3-.8-3.8-2 .2 2 .9 3.6 2.5 4.8H-3.7c1.6-1.2 2.3-2.8 2.5-4.8-.8 1.2-2.1 2-3.8 2-2.8 0-5-2.1-5-5.1 0-5 6-8.8 10-13.7z" />
       )}
       {suit === 'C' && (
-        <path d="M0-10.2a4.4 4.4 0 0 1 4.4 4.4c0 1.4-.7 2.7-1.7 3.5a4.5 4.5 0 0 1 7.2 3.6 4.5 4.5 0 0 1-4.5 4.5c-1.7 0-3.2-.9-4-2.3.2 2.1.9 4 2.5 5.3H-3.9c1.6-1.3 2.3-3.2 2.5-5.3-.8 1.4-2.3 2.3-4 2.3a4.5 4.5 0 0 1-4.5-4.5 4.5 4.5 0 0 1 7.2-3.6 4.3 4.3 0 0 1-1.7-3.5A4.4 4.4 0 0 1 0-10.2z" />
+        <path d="M0-10.4a4.5 4.5 0 0 1 4.5 4.5c0 1.4-.7 2.7-1.7 3.5a4.6 4.6 0 0 1 7.3 3.7 4.6 4.6 0 0 1-4.6 4.6c-1.7 0-3.2-.9-4-2.3.2 2.1.9 4 2.5 5.3H-4c1.6-1.3 2.3-3.2 2.5-5.3-.8 1.4-2.3 2.3-4 2.3a4.6 4.6 0 0 1-4.6-4.6 4.6 4.6 0 0 1 7.3-3.7 4.4 4.4 0 0 1-1.7-3.5A4.5 4.5 0 0 1 0-10.4z" />
       )}
     </g>
   );
 }
 
-const NUMBER_PIP_LAYOUTS: Record<string, readonly [number, number, boolean?][]> = {
-  '2': [
-    [50, 35, false],
-    [50, 105, true],
-  ],
-  '3': [
-    [50, 34, false],
-    [50, 70, false],
-    [50, 106, true],
-  ],
-  '4': [
-    [35, 36, false],
-    [65, 36, false],
-    [35, 104, true],
-    [65, 104, true],
-  ],
-  '5': [
-    [35, 36, false],
-    [65, 36, false],
-    [50, 70, false],
-    [35, 104, true],
-    [65, 104, true],
-  ],
-  '6': [
-    [35, 34, false],
-    [65, 34, false],
-    [35, 70, false],
-    [65, 70, false],
-    [35, 106, true],
-    [65, 106, true],
-  ],
-  '7': [
-    [35, 34, false],
-    [65, 34, false],
-    [50, 52, false],
-    [35, 70, false],
-    [65, 70, false],
-    [35, 106, true],
-    [65, 106, true],
-  ],
-  '8': [
-    [35, 34, false],
-    [65, 34, false],
-    [50, 52, false],
-    [35, 70, false],
-    [65, 70, false],
-    [50, 88, true],
-    [35, 106, true],
-    [65, 106, true],
-  ],
-  '9': [
-    [35, 32, false],
-    [65, 32, false],
-    [35, 57, false],
-    [65, 57, false],
-    [50, 70, false],
-    [35, 83, true],
-    [65, 83, true],
-    [35, 108, true],
-    [65, 108, true],
-  ],
-  '10': [
-    [35, 32, false],
-    [65, 32, false],
-    [50, 44, false],
-    [35, 57, false],
-    [65, 57, false],
-    [35, 83, true],
-    [65, 83, true],
-    [50, 96, true],
-    [35, 108, true],
-    [65, 108, true],
-  ],
-};
-
-function TwoEyedJackArt({
+/**
+ * Illustrated Royal King Face Portrait (drawn cleanly in a 64x66 local frame centered around x=0, y=0)
+ */
+function KingPortrait({
   suit,
-  ink,
-  goldId,
+  isRed,
+  tx,
+  ty,
+  scale = 1,
 }: {
   suit: Suit;
-  ink: string;
-  goldId: string;
+  isRed: boolean;
+  tx: number;
+  ty: number;
+  scale?: number;
 }) {
-  const tunicColor = suit === 'D' ? '#a61b29' : '#1b2c48';
-  const trimColor = suit === 'D' ? '#f59e0b' : '#d8b35e';
+  const robe = isRed ? '#b91c2c' : '#1b355e';
+  const robeDark = isRed ? '#7f111d' : '#10213d';
+  const accent = isRed ? '#f6d57a' : '#e5c15d';
+  const ink = isRed ? CRIMSON_INK : DEEP_INK;
 
   return (
-    <g>
-      {/* Royal arched court frame */}
+    <g transform={`translate(${tx}, ${ty}) scale(${scale})`}>
+      {/* Royal arch backdrop */}
       <rect
-        x="23"
-        y="22"
-        width="54"
-        height="86"
-        rx="7"
-        fill="#f3e9d3"
-        stroke={`url(#${goldId})`}
-        strokeWidth="1.6"
+        x="-26"
+        y="-30"
+        width="52"
+        height="62"
+        rx="10"
+        fill={isRed ? '#fdf1e8' : '#eef2f9'}
+        stroke={accent}
+        strokeWidth="1.8"
       />
-      <rect
-        x="26"
-        y="25"
-        width="48"
-        height="80"
-        rx="5"
-        fill="none"
-        stroke="rgba(148, 114, 48, 0.3)"
-        strokeWidth="0.8"
-      />
-
-      {/* Subtle sunburst halo behind full-face court portrait */}
-      <circle cx="50" cy="56" r="19" fill={`url(#${goldId})`} opacity="0.16" />
-
-      {/* Plumed velvet beret / royal cap */}
-      <path d="M31 46c2-11 10-16 19-16s17 5 19 16H31z" fill={tunicColor} />
-      <path d="M30 45h40v4H30z" fill={`url(#${goldId})`} />
+      {/* Robe & shoulders */}
       <path
-        d="M54 31c6-5 12-4 15 0-4 2-8 3-13 2z"
-        fill={trimColor}
-        opacity="0.9"
+        d="M-23 31 C-23 15 -14 10 0 10 C14 10 23 15 23 31 Z"
+        fill={robe}
+        stroke={robeDark}
+        strokeWidth="1.2"
       />
-      <circle cx="50" cy="39" r="2.2" fill="#fbf6eb" />
+      {/* Ermine gold collar */}
+      <path
+        d="M-16 13 C-8 19 8 19 16 13 L12 24 C4 27 -4 27 -12 24 Z"
+        fill="#fff8eb"
+        stroke={accent}
+        strokeWidth="1.3"
+      />
+      {/* Center suit brooch on robe */}
+      <SuitGlyph suit={suit} cx={0} cy={22} size={10} color={ink} />
 
-      {/* Full-face royal portrait with TWO clear eyes */}
-      <path d="M37 49h26v14c0 8-6 13-13 13s-13-5-13-13V49z" fill="#f7dec0" stroke="#7c5634" strokeWidth="1.1" />
-      {/* Hair curls */}
-      <path d="M36 49c-3 4-3 10-1 14 2-2 3-5 3-8z" fill="#4a3121" />
-      <path d="M64 49c3 4 3 10 1 14-2-2-3-5-3-8z" fill="#4a3121" />
-      {/* Two bright symmetric eyes */}
-      <ellipse cx="44" cy="57.5" rx="2.6" ry="1.8" fill="#ffffff" />
-      <circle cx="44.2" cy="57.5" r="1.25" fill="#141923" />
-      <ellipse cx="56" cy="57.5" rx="2.6" ry="1.8" fill="#ffffff" />
-      <circle cx="55.8" cy="57.5" r="1.25" fill="#141923" />
-      {/* Brows & regal expression */}
-      <path d="M40.5 54.5c2-1.2 4.5-1.2 6.5 0M53 54.5c2-1.2 4.5-1.2 6.5 0" stroke="#4a3121" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-      <path d="M50 58v5" stroke="#b68256" strokeWidth="1.1" strokeLinecap="round" />
-      <path d="M45 66.5c2.2-1.4 3.8-.5 5 .3 1.2-.8 2.8-1.7 5-.3" stroke="#4a3121" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+      {/* Royal hair sides */}
+      <path
+        d="M-16 -7 C-19 2 -17 11 -11 13 L-10 3 Z M16 -7 C19 2 17 11 11 13 L10 3 Z"
+        fill="#5c3d28"
+      />
 
-      {/* Royal collar & tunic */}
-      <path d="M30 96c2-12 9-18 20-18s18 6 20 18H30z" fill={tunicColor} />
-      <path d="M40 77l10 9 10-9" fill="#fbf6eb" stroke={`url(#${goldId})`} strokeWidth="1.3" />
-      <SuitGlyph suit={suit} cx={50} cy={88} size={12} color={ink === CRIMSON_INK ? '#fde68a' : '#f2d991'} />
+      {/* Face */}
+      <ellipse cx="0" cy="-2" rx="13.5" ry="15" fill="#f7d5b2" stroke="#8b5d3b" strokeWidth="1.1" />
 
-      {/* Gleaming Gold WILD Ribbon */}
-      <g>
-        <path d="M16 98l6 4-6 4h11v-8H16z" fill="#8b641c" />
-        <path d="M84 98l-6 4 6 4H73v-8h11z" fill="#8b641c" />
-        <rect
-          x="21"
-          y="94"
-          width="58"
-          height="16"
-          rx="3"
-          fill={`url(#${goldId})`}
-          stroke="#6b4b12"
-          strokeWidth="1"
-        />
-        <text
-          x="50"
-          y="105.5"
-          textAnchor="middle"
-          fontFamily="var(--font-sans)"
-          fontWeight="800"
-          fontSize="10.2"
-          letterSpacing="0.14em"
-          fill="#1f1404"
-        >
-          WILD
-        </text>
-      </g>
+      {/* Royal beard & mustache */}
+      <path
+        d="M-13 2 C-12 12 -6 17 0 18 C6 17 12 12 13 2 C9 7 4 9 0 9 C-4 9 -9 7 -13 2 Z"
+        fill="#6b472f"
+      />
+      <path
+        d="M-8 5 C-4 2 -1 4 0 5 C1 4 4 2 8 5 C5 8 2 8 0 7 C-2 8 -5 8 -8 5 Z"
+        fill="#4d311f"
+      />
+      {/* Mouth */}
+      <path d="M-3.5 9.2 Q0 11 3.5 9.2" fill="none" stroke="#9e433c" strokeWidth="1.3" strokeLinecap="round" />
+
+      {/* Eyes & Brows */}
+      <path d="M-8.5 -6.5 Q-5 -8.8 -2 -6.5" fill="none" stroke="#3d2516" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M2 -6.5 Q5 -8.8 8.5 -6.5" fill="none" stroke="#3d2516" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="-5.2" cy="-2.8" rx="2.4" ry="1.9" fill="#ffffff" />
+      <ellipse cx="5.2" cy="-2.8" rx="2.4" ry="1.9" fill="#ffffff" />
+      <circle cx="-5.2" cy="-2.8" r="1.4" fill="#181c24" />
+      <circle cx="5.2" cy="-2.8" r="1.4" fill="#181c24" />
+      <circle cx="-4.7" cy="-3.3" r="0.5" fill="#ffffff" />
+      <circle cx="5.7" cy="-3.3" r="0.5" fill="#ffffff" />
+      {/* Nose */}
+      <path d="M0 -3 L-1.2 1.8 L1.4 2" fill="none" stroke="#b9835b" strokeWidth="1.2" strokeLinecap="round" />
+
+      {/* Jeweled Gold Crown */}
+      <path
+        d="M-15 -11 L-17 -24 L-8 -18 L0 -27 L8 -18 L17 -24 L15 -11 Z"
+        fill="#f0c454"
+        stroke="#8d6214"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <rect x="-15" y="-13" width="30" height="4.5" rx="2" fill="#d8a32f" stroke="#8d6214" strokeWidth="1" />
+      <circle cx="0" cy="-21" r="2.2" fill={ink} />
+      <circle cx="-9" cy="-16" r="1.6" fill="#ffffff" opacity="0.9" />
+      <circle cx="9" cy="-16" r="1.6" fill="#ffffff" opacity="0.9" />
     </g>
   );
 }
 
-function OneEyedJackArt({
+/**
+ * Illustrated Royal Queen Face Portrait (local 64x66 frame)
+ */
+function QueenPortrait({
   suit,
-  ink,
-  goldId,
-  crimsonId,
+  isRed,
+  tx,
+  ty,
+  scale = 1,
 }: {
   suit: Suit;
-  ink: string;
-  goldId: string;
-  crimsonId: string;
+  isRed: boolean;
+  tx: number;
+  ty: number;
+  scale?: number;
 }) {
-  const cloakColor = suit === 'H' ? '#8f1622' : '#162030';
+  const gown = isRed ? '#c62038' : '#234272';
+  const gownDark = isRed ? '#841223' : '#142848';
+  const gold = '#f2c85c';
+  const ink = isRed ? CRIMSON_INK : DEEP_INK;
 
   return (
-    <g>
-      {/* Sharp chamfered court frame */}
+    <g transform={`translate(${tx}, ${ty}) scale(${scale})`}>
+      {/* Royal arch backdrop */}
       <rect
-        x="23"
-        y="22"
-        width="54"
-        height="86"
-        rx="7"
-        fill="#f0e7d8"
-        stroke={CRIMSON_INK}
-        strokeWidth="1.4"
+        x="-26"
+        y="-30"
+        width="52"
+        height="62"
+        rx="10"
+        fill={isRed ? '#fff0f2' : '#eef3fa'}
+        stroke={gold}
+        strokeWidth="1.8"
       />
-      <rect
-        x="26"
-        y="25"
-        width="48"
-        height="80"
-        rx="5"
-        fill="none"
-        stroke="rgba(200, 30, 43, 0.25)"
-        strokeWidth="0.8"
-      />
-
-      {/* Raised steel halberd / blade motif behind profile */}
-      <path d="M65 29v58" stroke="#64748b" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M65 27l7 8-7 9-4-8z" fill="#cbd5e1" stroke="#475569" strokeWidth="0.9" />
-
-      {/* Side-profile royal court silhouette facing LEFT (ONE visible eye) */}
-      <path d="M35 45c2-10 9-15 19-15 8 0 13 5 14 14l-33 1z" fill={cloakColor} />
-      <path d="M33 44l35 1-2 4H34z" fill={`url(#${goldId})`} />
-      {/* Noble profile face */}
+      {/* Flowing royal hair behind shoulders */}
       <path
-        d="M39 49h21v26H43l-1-6-5-2 3-5-4-4 3-9z"
-        fill="#f5d9b8"
-        stroke="#785233"
+        d="M-17 -10 C-22 4 -21 19 -14 25 L14 25 C21 19 22 4 17 -10 C12 -20 -12 -20 -17 -10 Z"
+        fill={isRed ? '#5e2c1d' : '#2c221e'}
+      />
+      {/* Royal gown */}
+      <path
+        d="M-23 31 C-22 16 -13 11 0 11 C13 11 22 16 23 31 Z"
+        fill={gown}
+        stroke={gownDark}
+        strokeWidth="1.2"
+      />
+      {/* Pearl neckline */}
+      <path d="M-11 13 Q0 21 11 13" fill="none" stroke="#fff9ef" strokeWidth="2.8" strokeLinecap="round" />
+      <SuitGlyph suit={suit} cx={0} cy={23.5} size={10} color="#fff7df" />
+
+      {/* Neck & Face */}
+      <rect x="-4" y="8" width="8" height="7" rx="3" fill="#f7d5b4" />
+      <ellipse cx="0" cy="-1.5" rx="12.5" ry="14" fill="#fbe0c4" stroke="#a06c4b" strokeWidth="1" />
+
+      {/* Styled bangs / hairline */}
+      <path
+        d="M-13 -4 C-11 -13 -3 -15 0 -13 C3 -15 11 -13 13 -4 C8 -9 3 -10 0 -8.5 C-3 -10 -8 -9 -13 -4 Z"
+        fill={isRed ? '#6f3524' : '#352924'}
+      />
+
+      {/* Rosy cheeks */}
+      <ellipse cx="-7.5" cy="2.5" rx="2.7" ry="1.6" fill="#f08088" opacity="0.45" />
+      <ellipse cx="7.5" cy="2.5" rx="2.7" ry="1.6" fill="#f08088" opacity="0.45" />
+
+      {/* Expressive eyes & lashes */}
+      <path d="M-8 -5.5 Q-5 -7.5 -2 -5.5" fill="none" stroke="#3a2318" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M2 -5.5 Q5 -7.5 8 -5.5" fill="none" stroke="#3a2318" strokeWidth="1.3" strokeLinecap="round" />
+      <ellipse cx="-5" cy="-2" rx="2.4" ry="2" fill="#ffffff" />
+      <ellipse cx="5" cy="-2" rx="2.4" ry="2" fill="#ffffff" />
+      <circle cx="-5" cy="-2" r="1.45" fill="#181c24" />
+      <circle cx="5" cy="-2" r="1.45" fill="#181c24" />
+      <circle cx="-4.5" cy="-2.6" r="0.5" fill="#ffffff" />
+      <circle cx="5.5" cy="-2.6" r="0.5" fill="#ffffff" />
+
+      {/* Smile */}
+      <path d="M-3.8 6 Q0 9.4 3.8 6" fill="#d4374a" stroke="#9e1e2e" strokeWidth="0.9" strokeLinecap="round" />
+
+      {/* Royal Tiara Crown */}
+      <path
+        d="M-13 -11 L-15 -22 L-6 -16 L0 -26 L6 -16 L15 -22 L13 -11 Z"
+        fill={gold}
+        stroke="#8d6214"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+      <circle cx="0" cy="-19.5" r="2.2" fill={ink} />
+      <circle cx="-8" cy="-14.5" r="1.5" fill="#fff5d6" />
+      <circle cx="8" cy="-14.5" r="1.5" fill="#fff5d6" />
+    </g>
+  );
+}
+
+/**
+ * Two-Eyed Jack (JD, JC) — Front-facing smiling Knave portrait with BOTH eyes clearly visible + WILD ribbon
+ */
+function TwoEyedJackPortrait({ suit, isRed }: { suit: Suit; isRed: boolean }) {
+  const tunic = isRed ? '#b91c2c' : '#1b355e';
+  const cap = isRed ? '#d42034' : '#1e4075';
+  const ink = isRed ? CRIMSON_INK : DEEP_INK;
+
+  return (
+    <g transform="translate(50, 68)">
+      {/* Portrait frame */}
+      <rect
+        x="-31"
+        y="-40"
+        width="62"
+        height="76"
+        rx="9"
+        fill={isRed ? '#fff4ea' : '#eef5ff'}
+        stroke="#e0b44b"
+        strokeWidth="2"
+      />
+      {/* Feathered plume */}
+      <path
+        d="M12 -27 C24 -36 30 -28 24 -18 C19 -14 14 -16 12 -21 Z"
+        fill="#f5cf67"
+        stroke="#9b6e14"
+        strokeWidth="1.1"
+      />
+      {/* Tunic */}
+      <path d="M-26 35 C-25 18 -15 12 0 12 C15 12 25 18 26 35 Z" fill={tunic} />
+      {/* Gold collar */}
+      <path d="M-15 13 L0 24 L15 13" fill="#fff5dc" stroke="#d8a836" strokeWidth="1.5" />
+      <SuitGlyph suit={suit} cx={0} cy={27} size={11} color="#fde69a" />
+
+      {/* Hair */}
+      <path d="M-16 -9 C-20 1 -18 11 -11 13 L11 13 C18 11 20 1 16 -9 Z" fill="#633a22" />
+
+      {/* Front-facing Face (BOTH eyes clearly drawn!) */}
+      <ellipse cx="0" cy="-2" rx="14.5" ry="15.5" fill="#fbdcc0" stroke="#966341" strokeWidth="1.1" />
+
+      {/* Two bright front-facing eyes */}
+      <path d="M-10 -7 Q-6 -9.5 -2 -7" fill="none" stroke="#3c2214" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M2 -7 Q6 -9.5 10 -7" fill="none" stroke="#3c2214" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="-6" cy="-2.8" rx="3.2" ry="2.4" fill="#ffffff" stroke="#2c1f17" strokeWidth="0.7" />
+      <ellipse cx="6" cy="-2.8" rx="3.2" ry="2.4" fill="#ffffff" stroke="#2c1f17" strokeWidth="0.7" />
+      <circle cx="-6" cy="-2.8" r="1.7" fill="#161b24" />
+      <circle cx="6" cy="-2.8" r="1.7" fill="#161b24" />
+      <circle cx="-5.3" cy="-3.4" r="0.6" fill="#ffffff" />
+      <circle cx="6.7" cy="-3.4" r="0.6" fill="#ffffff" />
+
+      {/* Nose & confident grin */}
+      <path d="M0 -3 L-1.2 2.2 L1.5 2.4" fill="none" stroke="#b57d56" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M-5.5 6.8 Q0 10.6 5.5 6.8" fill="none" stroke="#9a3a35" strokeWidth="1.6" strokeLinecap="round" />
+
+      {/* Velvet Knave Cap */}
+      <path
+        d="M-17 -11 C-19 -24 -7 -30 4 -29 C14 -28 19 -21 17 -11 Z"
+        fill={cap}
+        stroke="#8d6214"
+        strokeWidth="1.3"
+      />
+      <rect x="-17" y="-14" width="34" height="5" rx="2.5" fill="#f0c454" stroke="#8d6214" strokeWidth="1" />
+      <SuitGlyph suit={suit} cx={0} cy={-21} size={9} color="#fff7dc" />
+
+      {/* Bright WILD Ribbon */}
+      <rect
+        x="-34"
+        y="30"
+        width="68"
+        height="19"
+        rx="9.5"
+        fill="#00c7d9"
+        stroke="#ffffff"
+        strokeWidth="1.8"
+      />
+      <text
+        x="0"
+        y="43"
+        textAnchor="middle"
+        fontFamily="var(--font-sans)"
+        fontWeight="900"
+        fontSize="10.5"
+        letterSpacing="0.08em"
+        fill="#05212a"
+      >
+        ★ WILD ★
+      </text>
+      <circle cx="-25" cy="-33" r="2.2" fill={ink} opacity="0.7" />
+    </g>
+  );
+}
+
+/**
+ * One-Eyed Jack (JH, JS) — Side-profile Knave portrait (ONLY ONE eye visible!) + REMOVE ribbon
+ */
+function OneEyedJackPortrait({ suit, isRed }: { suit: Suit; isRed: boolean }) {
+  const cloak = isRed ? '#9e1627' : '#18253a';
+  const cap = isRed ? '#c81d31' : '#243652';
+
+  return (
+    <g transform="translate(50, 68)">
+      {/* Portrait frame */}
+      <rect
+        x="-31"
+        y="-40"
+        width="62"
+        height="76"
+        rx="9"
+        fill={isRed ? '#fff0f2' : '#eef1f6'}
+        stroke="#ff2a6d"
+        strokeWidth="2"
+      />
+
+      {/* Steel halberd blade behind shoulder */}
+      <path
+        d="M-21 -32 L-18 28"
+        stroke="#707b8c"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-21 -30 C-29 -24 -29 -13 -21 -8 Z"
+        fill="#cbd5e1"
+        stroke="#475569"
+        strokeWidth="1.1"
+      />
+
+      {/* Cloak */}
+      <path d="M-25 35 C-24 18 -13 12 1 12 C15 12 24 18 25 35 Z" fill={cloak} />
+      <path d="M-10 13 L2 23 L14 13" fill="#f8d882" stroke="#8f6315" strokeWidth="1.2" />
+      <SuitGlyph suit={suit} cx={1} cy={27} size={10.5} color="#ffd5df" />
+
+      {/* Back hair in profile */}
+      <path d="M-15 -11 C-20 0 -17 12 -9 14 L-2 10 L-4 -12 Z" fill="#422618" />
+
+      {/* Sharp Side-Profile Head facing right (distinctly ONE eye!) */}
+      <path
+        d="M-7 -15 C4 -16 13 -11 14 -4 L18 1 L13.5 3.5 L14 8 C13 12 8 15 1 15 C-7 15 -11 9 -10 -2 Z"
+        fill="#f7d5b4"
+        stroke="#92603e"
         strokeWidth="1.1"
         strokeLinejoin="round"
       />
-      {/* Hair back */}
-      <path d="M53 49c6 1 9 6 8 15l-5 8c-2-5-2-12-3-23z" fill="#3a261a" />
-      {/* Single sharp profile eye */}
-      <ellipse cx="43.5" cy="56.5" rx="2.4" ry="1.5" fill="#ffffff" />
-      <circle cx="42.8" cy="56.5" r="1.15" fill="#141923" />
-      <path d="M40.5 53.6c2-.9 4.2-.8 5.8.2" stroke="#3a261a" strokeWidth="1.1" fill="none" strokeLinecap="round" />
 
-      {/* Tunic & suit badge */}
-      <path d="M32 95c2-11 8-17 18-17s17 6 19 17H32z" fill={cloakColor} />
-      <path d="M38 77l10 8 10-8" fill="none" stroke={`url(#${goldId})`} strokeWidth="1.5" />
-      <SuitGlyph suit={suit} cx={48} cy={88} size={11} color={ink === CRIMSON_INK ? '#fecdd3' : '#e2e8f0'} />
+      {/* Single Sharp Profile Eye */}
+      <path d="M2 -7.2 Q6.5 -9 10.5 -6.5" fill="none" stroke="#2f1a10" strokeWidth="1.5" strokeLinecap="round" />
+      <ellipse cx="6.5" cy="-3.2" rx="3.2" ry="2.2" fill="#ffffff" stroke="#2b1e16" strokeWidth="0.7" />
+      <circle cx="7.4" cy="-3.2" r="1.6" fill="#151922" />
+      <circle cx="7.9" cy="-3.7" r="0.55" fill="#ffffff" />
 
-      {/* Crimson REMOVE Ribbon */}
-      <g>
-        <path d="M16 98l6 4-6 4h11v-8H16z" fill="#6b0f18" />
-        <path d="M84 98l-6 4 6 4H73v-8h11z" fill="#6b0f18" />
-        <rect
-          x="20"
-          y="94"
-          width="60"
-          height="16"
-          rx="3"
-          fill={`url(#${crimsonId})`}
-          stroke="#5e0d15"
-          strokeWidth="1"
-        />
-        <text
-          x="50"
-          y="105.5"
-          textAnchor="middle"
-          fontFamily="var(--font-sans)"
-          fontWeight="800"
-          fontSize="9.1"
-          letterSpacing="0.11em"
-          fill="#fff7f5"
-        >
-          REMOVE
-        </text>
-      </g>
-    </g>
-  );
-}
+      {/* Profile mouth */}
+      <path d="M8.5 7.5 Q11.5 8.5 13 7.2" fill="none" stroke="#8f3632" strokeWidth="1.3" strokeLinecap="round" />
 
-function RoyalCourtEmblem({
-  rank,
-  suit,
-  ink,
-  goldId,
-}: {
-  rank: 'Q' | 'K';
-  suit: Suit;
-  ink: string;
-  goldId: string;
-}) {
-  return (
-    <g>
-      <rect
-        x="24"
-        y="24"
-        width="52"
-        height="92"
-        rx="7"
-        fill="rgba(216, 179, 94, 0.08)"
-        stroke={`url(#${goldId})`}
+      {/* Profile Knave Cap */}
+      <path
+        d="M-16 -10 C-18 -23 -4 -30 9 -26 C15 -24 17 -17 14 -11 Z"
+        fill={cap}
+        stroke="#f2c45a"
         strokeWidth="1.3"
       />
+      <rect x="-15" y="-14" width="30" height="4.8" rx="2.4" fill="#f0c454" stroke="#8d6214" strokeWidth="1" />
+      <SuitGlyph suit={suit} cx={-1} cy={-21} size={8.5} color="#fff7dc" />
+
+      {/* Blazing REMOVE Ribbon */}
       <rect
-        x="27.5"
-        y="27.5"
-        width="45"
-        height="85"
-        rx="5"
-        fill="none"
-        stroke="rgba(160, 125, 56, 0.28)"
-        strokeWidth="0.7"
+        x="-34"
+        y="30"
+        width="68"
+        height="19"
+        rx="9.5"
+        fill="#ff1e6b"
+        stroke="#ffffff"
+        strokeWidth="1.8"
       />
-      {rank === 'K' ? (
-        <g transform="translate(50, 50)">
-          <path
-            d="M-16 8L-19-8l9 6 10-13 10 13 9-6-3 16z"
-            fill={`url(#${goldId})`}
-            stroke="#785616"
-            strokeWidth="1"
-            strokeLinejoin="round"
-          />
-          <rect x="-15" y="9" width="30" height="4" rx="1.5" fill="#785616" />
-          <circle cx="-19" cy="-9.5" r="2" fill={ink} />
-          <circle cx="0" cy="-14.5" r="2.4" fill={ink} />
-          <circle cx="19" cy="-9.5" r="2" fill={ink} />
-        </g>
-      ) : (
-        <g transform="translate(50, 50)">
-          <path
-            d="M-15 8L-17-4l8 5 9-12 9 12 8-5-2 12z"
-            fill={`url(#${goldId})`}
-            stroke="#785616"
-            strokeWidth="1"
-            strokeLinejoin="round"
-          />
-          <circle cx="-17" cy="-5.5" r="2" fill="#fbf6eb" stroke="#785616" strokeWidth="0.8" />
-          <circle cx="0" cy="-12.5" r="2.4" fill={ink} />
-          <circle cx="17" cy="-5.5" r="2" fill="#fbf6eb" stroke="#785616" strokeWidth="0.8" />
-          <rect x="-14" y="8.5" width="28" height="3.5" rx="1.5" fill="#785616" />
-        </g>
-      )}
-      <SuitGlyph suit={suit} cx={50} cy={83} size={27} color={ink} />
+      <text
+        x="0"
+        y="43"
+        textAnchor="middle"
+        fontFamily="var(--font-sans)"
+        fontWeight="900"
+        fontSize="10"
+        letterSpacing="0.08em"
+        fill="#ffffff"
+      >
+        ✕ REMOVE
+      </text>
     </g>
   );
 }
@@ -410,139 +455,100 @@ export function PlayingCardSvg({
   className,
 }: PlayingCardSvgProps): React.JSX.Element {
   const uid = useId().replace(/:/g, '');
-  const goldGradId = `card-gold-${uid}`;
-  const crimsonGradId = `card-crimson-${uid}`;
-  const sheenGradId = `card-sheen-${uid}`;
-
   const { rank, suit, isRed } = parseCardCode(code);
   const ink = isRed ? CRIMSON_INK : DEEP_INK;
   const isTen = rank === '10';
+  const isTwoEyedJack = code === 'JD' || code === 'JC';
+  const isOneEyedJack = code === 'JH' || code === 'JS';
 
   if (variant === 'board') {
-    const borderStroke = selected || isHighlighted
-      ? `url(#${goldGradId})`
-      : 'var(--card-border, #d8cab0)';
-    const borderWidth = selected || isHighlighted ? 2.4 : 1.3;
-
+    const faceBgId = `bc-bg-${uid}`;
     return (
       <svg
-        viewBox="0 0 100 100"
+        viewBox="0 0 80 110"
+        preserveAspectRatio="none"
         className={className}
-        aria-label={`${rank} of ${suit}`}
-        role="img"
+        aria-hidden="true"
       >
         <defs>
-          <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#f5de98" />
-            <stop offset="50%" stopColor="#d8b35e" />
-            <stop offset="100%" stopColor="#9c7524" />
-          </linearGradient>
-          <linearGradient id={sheenGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#d8c39b" stopOpacity="0.12" />
+          <linearGradient id={faceBgId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor={isHighlighted ? '#e0fcff' : '#ffffff'} />
+            <stop offset="100%" stopColor={isHighlighted ? '#baf7ff' : '#f7f1e3'} />
           </linearGradient>
         </defs>
 
-        {/* Warm ivory/linen tile */}
+        {/* Crisp white/ivory portrait board card */}
         <rect
-          x="1.5"
-          y="1.5"
-          width="97"
-          height="97"
-          rx="8"
-          fill="var(--card-face, #fbf6eb)"
-          stroke={borderStroke}
-          strokeWidth={borderWidth}
-        />
-        <rect
-          x="1.5"
-          y="1.5"
-          width="97"
-          height="97"
-          rx="8"
-          fill={`url(#${sheenGradId})`}
+          x="1"
+          y="1"
+          width="78"
+          height="108"
+          rx="6"
+          fill={`url(#${faceBgId})`}
+          stroke={isHighlighted ? '#00e5ff' : '#bfb39b'}
+          strokeWidth={isHighlighted ? '3.5' : '1.4'}
         />
 
-        {/* Inner hairline frame */}
-        <rect
-          x="5"
-          y="5"
-          width="90"
-          height="90"
-          rx="5"
-          fill="none"
-          stroke={selected || isHighlighted ? '#d8b35e' : 'var(--card-inner-border, rgba(138, 114, 68, 0.24))'}
-          strokeWidth={selected || isHighlighted ? '1.3' : '0.85'}
-        />
-
-        {/* Subtle recessed center watermark (sits behind chips, adds rich character when empty) */}
-        <g opacity={isHighlighted ? 0.26 : 0.17}>
-          {(rank === 'K' || rank === 'Q') && (
-            <path
-              d="M36 44l3-9 6 4 5-8 5 8 6-4 3 9z"
-              fill={ink}
-              opacity="0.7"
-            />
-          )}
-          <SuitGlyph
-            suit={suit}
-            cx={52}
-            cy={rank === 'K' || rank === 'Q' ? 62 : 56}
-            size={38}
-            color={ink}
-          />
-        </g>
-
-        {/* High-contrast top-left Rank + Suit pip strictly outside the center 58% chip circle */}
+        {/* LARGE ultra-legible top-left Rank */}
         <text
-          x={isTen ? 18.5 : 16}
-          y="20.5"
-          textAnchor="middle"
+          x={isTen ? '5' : '7'}
+          y="33"
           fontFamily="var(--font-sans)"
-          fontWeight="800"
-          fontSize={isTen ? '17.5' : '19.5'}
-          letterSpacing={isTen ? '-0.06em' : '-0.02em'}
+          fontWeight="900"
+          fontSize={isTen ? '28' : '34'}
+          letterSpacing={isTen ? '-0.08em' : '-0.02em'}
           fill={ink}
         >
           {rank}
         </text>
-        <SuitGlyph
-          suit={suit}
-          cx={isTen ? 34.5 : 30.5}
-          cy={13.5}
-          size={12.5}
-          color={ink}
-        />
+
+        {/* Crisp large top-right Suit pip (always visible above center chips) */}
+        <SuitGlyph suit={suit} cx={62} cy={22} size={23} color={ink} />
+
+        {/* Lower Artwork: Royal Face Portraits on Q/K, Bold Vibrant Suit on Numbers & Aces */}
+        {rank === 'K' ? (
+          <KingPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+        ) : rank === 'Q' ? (
+          <QueenPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+        ) : rank === 'A' ? (
+          <g>
+            <circle
+              cx="40"
+              cy="73"
+              r="26"
+              fill={isRed ? 'rgba(212, 25, 42, 0.08)' : 'rgba(17, 22, 34, 0.07)'}
+              stroke="#d8b35e"
+              strokeWidth="1.6"
+            />
+            <SuitGlyph suit={suit} cx={40} cy={73} size={42} color={ink} opacity={0.95} />
+          </g>
+        ) : (
+          <SuitGlyph suit={suit} cx={40} cy={73} size={44} color={ink} opacity={0.9} />
+        )}
       </svg>
     );
   }
 
-  // Hand variant (2.5 : 3.5 playing card)
-  const isTwoEyedJack = code === 'JD' || code === 'JC';
-  const isOneEyedJack = code === 'JH' || code === 'JS';
+  // HAND VARIANT (large crisp 100x140 playing card)
+  const handBgId = `hc-bg-${uid}`;
+  const borderStroke = selected
+    ? '#00f0ff'
+    : isTwoEyedJack
+      ? '#00c7d9'
+      : isOneEyedJack
+        ? '#ff2a6d'
+        : '#c9bd9f';
 
   return (
     <svg
       viewBox="0 0 100 140"
       className={className}
-      aria-label={`${rank} of ${suit}${isDead ? ' (Dead card)' : ''}`}
-      role="img"
+      aria-hidden="true"
     >
       <defs>
-        <linearGradient id={goldGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f8e5a7" />
-          <stop offset="48%" stopColor="#d8b35e" />
-          <stop offset="100%" stopColor="#9c7322" />
-        </linearGradient>
-        <linearGradient id={crimsonGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ef4444" />
-          <stop offset="50%" stopColor="#c81e2b" />
-          <stop offset="100%" stopColor="#88131d" />
-        </linearGradient>
-        <linearGradient id={sheenGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.52" />
-          <stop offset="55%" stopColor="#ffffff" stopOpacity="0.06" />
-          <stop offset="100%" stopColor="#cbb58c" stopOpacity="0.16" />
+        <linearGradient id={handBgId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#f5eedf" />
         </linearGradient>
       </defs>
 
@@ -552,116 +558,87 @@ export function PlayingCardSvg({
         y="1.5"
         width="97"
         height="137"
-        rx="9"
-        fill="var(--card-face, #fbf6eb)"
-        stroke={selected || isHighlighted ? `url(#${goldGradId})` : 'var(--card-border, #d8cab0)'}
-        strokeWidth={selected || isHighlighted ? '2.6' : '1.4'}
-      />
-      <rect
-        x="1.5"
-        y="1.5"
-        width="97"
-        height="137"
-        rx="9"
-        fill={`url(#${sheenGradId})`}
+        rx="10"
+        fill={`url(#${handBgId})`}
+        stroke={borderStroke}
+        strokeWidth={selected ? '3.5' : isTwoEyedJack || isOneEyedJack ? '2.4' : '1.6'}
       />
 
-      {/* Embossed inner border */}
+      {/* Inner hairline */}
       <rect
         x="5.5"
         y="5.5"
         width="89"
         height="129"
-        rx="6"
+        rx="7"
         fill="none"
-        stroke={selected ? '#d8b35e' : 'var(--card-inner-border, rgba(138, 114, 68, 0.24))'}
-        strokeWidth={selected ? '1.3' : '0.85'}
+        stroke="rgba(180, 152, 92, 0.28)"
+        strokeWidth="0.9"
       />
 
-      {/* Top-left corner index */}
-      <g>
-        <text
-          x="14.5"
-          y="21.5"
-          textAnchor="middle"
-          fontFamily="var(--font-sans)"
-          fontWeight="800"
-          fontSize={isTen ? '14.2' : '16.5'}
-          letterSpacing={isTen ? '-0.07em' : '-0.02em'}
-          fill={ink}
-        >
-          {rank}
-        </text>
-        <SuitGlyph suit={suit} cx={14.5} cy={31.5} size={11} color={ink} />
-      </g>
+      {/* BIG Top-Left Rank & Suit */}
+      <text
+        x={isTen ? '9' : '11'}
+        y="31"
+        fontFamily="var(--font-sans)"
+        fontWeight="900"
+        fontSize={isTen ? '24' : '28'}
+        letterSpacing={isTen ? '-0.08em' : '-0.02em'}
+        fill={ink}
+      >
+        {rank}
+      </text>
+      <SuitGlyph suit={suit} cx={isTen ? 22 : 19} cy={47} size={17} color={ink} />
 
-      {/* Bottom-right corner index */}
-      <g transform="rotate(180 50 70)">
-        <text
-          x="14.5"
-          y="21.5"
-          textAnchor="middle"
-          fontFamily="var(--font-sans)"
-          fontWeight="800"
-          fontSize={isTen ? '14.2' : '16.5'}
-          letterSpacing={isTen ? '-0.07em' : '-0.02em'}
-          fill={ink}
-        >
-          {rank}
-        </text>
-        <SuitGlyph suit={suit} cx={14.5} cy={31.5} size={11} color={ink} />
-      </g>
+      {/* Bottom-Right Mirrored Corner Index (omit on Jacks so WILD/REMOVE ribbon shines cleanly) */}
+      {!isTwoEyedJack && !isOneEyedJack && (
+        <g transform="rotate(180 50 70)">
+          <text
+            x={isTen ? '9' : '11'}
+            y="31"
+            fontFamily="var(--font-sans)"
+            fontWeight="900"
+            fontSize={isTen ? '24' : '28'}
+            letterSpacing={isTen ? '-0.08em' : '-0.02em'}
+            fill={ink}
+          >
+            {rank}
+          </text>
+          <SuitGlyph suit={suit} cx={isTen ? 22 : 19} cy={47} size={17} color={ink} />
+        </g>
+      )}
 
-      {/* Center artwork */}
-      <g opacity={isDead ? 0.45 : 1}>
-        {isTwoEyedJack && (
-          <TwoEyedJackArt suit={suit} ink={ink} goldId={goldGradId} />
-        )}
-        {isOneEyedJack && (
-          <OneEyedJackArt
-            suit={suit}
-            ink={ink}
-            goldId={goldGradId}
-            crimsonId={crimsonGradId}
-          />
-        )}
-        {(rank === 'K' || rank === 'Q') && (
-          <RoyalCourtEmblem
-            rank={rank}
-            suit={suit}
-            ink={ink}
-            goldId={goldGradId}
-          />
-        )}
-        {rank === 'A' && (
+      {/* Center Art */}
+      <g opacity={isDead ? 0.42 : 1}>
+        {isTwoEyedJack ? (
+          <TwoEyedJackPortrait suit={suit} isRed={isRed} />
+        ) : isOneEyedJack ? (
+          <OneEyedJackPortrait suit={suit} isRed={isRed} />
+        ) : rank === 'K' ? (
+          <KingPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={1.12} />
+        ) : rank === 'Q' ? (
+          <QueenPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={1.12} />
+        ) : rank === 'A' ? (
           <g>
             <circle
               cx="50"
               cy="70"
-              r="24"
-              fill="none"
-              stroke={`url(#${goldGradId})`}
-              strokeWidth="1.2"
-              strokeDasharray="3 2.5"
-              opacity="0.7"
+              r="28"
+              fill={isRed ? 'rgba(212, 25, 42, 0.08)' : 'rgba(17, 22, 34, 0.07)'}
+              stroke="#d8b35e"
+              strokeWidth="1.8"
             />
-            <SuitGlyph suit={suit} cx={50} cy={70} size={38} color={ink} />
+            <SuitGlyph suit={suit} cx={50} cy={70} size={44} color={ink} />
+          </g>
+        ) : (
+          <g>
+            {/* Large, bold, ultra-readable central rank + suit emblem for mobile hand clarity */}
+            <SuitGlyph suit={suit} cx={50} cy={72} size={50} color={ink} opacity={0.94} />
           </g>
         )}
-        {NUMBER_PIP_LAYOUTS[rank]?.map(([px, py, inv], idx) => (
-          <SuitGlyph
-            key={idx}
-            suit={suit}
-            cx={px}
-            cy={py}
-            size={15.5}
-            color={ink}
-            inverted={Boolean(inv)}
-          />
-        ))}
       </g>
 
-      {/* Dead card weathered ribbon */}
+      {/* Dead card weathered swap ribbon */}
       {isDead && (
         <g>
           <rect
@@ -669,40 +646,29 @@ export function PlayingCardSvg({
             y="5.5"
             width="89"
             height="129"
-            rx="6"
-            fill="rgba(20, 25, 35, 0.08)"
+            rx="7"
+            fill="rgba(20, 25, 35, 0.16)"
           />
-          <g transform="rotate(-11 50 70)">
+          <g transform="rotate(-10 50 72)">
             <rect
-              x="9"
+              x="7"
               y="60"
-              width="82"
-              height="20"
-              rx="3.5"
-              fill="#3b2f26"
-              stroke="#c9a56b"
-              strokeWidth="1.2"
-              opacity="0.96"
-            />
-            <rect
-              x="11"
-              y="62"
-              width="78"
-              height="16"
-              rx="2.5"
-              fill="none"
-              stroke="rgba(242, 217, 145, 0.35)"
-              strokeWidth="0.7"
+              width="86"
+              height="24"
+              rx="4.5"
+              fill="#30241c"
+              stroke="#f2c967"
+              strokeWidth="1.6"
             />
             <text
               x="50"
-              y="73.5"
+              y="76"
               textAnchor="middle"
               fontFamily="var(--font-sans)"
-              fontWeight="800"
-              fontSize="8.8"
-              letterSpacing="0.11em"
-              fill="#f5e6c8"
+              fontWeight="900"
+              fontSize="10.2"
+              letterSpacing="0.08em"
+              fill="#fff3d2"
             >
               DEAD · SWAP
             </text>
@@ -722,102 +688,74 @@ export function CornerMedallionSvg({
 
   return (
     <svg
-      viewBox="0 0 100 100"
+      viewBox="0 0 80 110"
+      preserveAspectRatio="none"
       className={className}
       aria-label="Free Corner Space"
       role="img"
     >
       <defs>
         <linearGradient id={goldId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#f8e6a8" />
-          <stop offset="48%" stopColor="#d8b35e" />
-          <stop offset="100%" stopColor="#8d681e" />
+          <stop offset="0%" stopColor="#fff0b8" />
+          <stop offset="50%" stopColor="#deb656" />
+          <stop offset="100%" stopColor="#8d6518" />
         </linearGradient>
-        <radialGradient id={bgId} cx="50%" cy="42%" r="65%">
-          <stop offset="0%" stopColor="#144d35" />
-          <stop offset="65%" stopColor="#08281b" />
+        <radialGradient id={bgId} cx="50%" cy="45%" r="65%">
+          <stop offset="0%" stopColor="#16573b" />
+          <stop offset="70%" stopColor="#092c1d" />
           <stop offset="100%" stopColor="#04150e" />
         </radialGradient>
       </defs>
 
-      {/* Brushed brass beveled corner tile */}
       <rect
         x="1.5"
         y="1.5"
-        width="97"
-        height="97"
-        rx="8"
+        width="77"
+        height="107"
+        rx="6"
         fill={`url(#${bgId})`}
         stroke={`url(#${goldId})`}
-        strokeWidth="2.2"
+        strokeWidth="2.4"
       />
       <rect
-        x="5.5"
-        y="5.5"
-        width="89"
-        height="89"
-        rx="5.5"
+        x="5"
+        y="5"
+        width="70"
+        height="100"
+        rx="4"
         fill="none"
-        stroke="rgba(248, 230, 168, 0.35)"
-        strokeWidth="0.9"
+        stroke="rgba(255, 240, 184, 0.38)"
+        strokeWidth="1"
       />
 
-      {/* Compass rose rings */}
-      <circle
-        cx="50"
-        cy="50"
-        r="34"
-        fill="none"
-        stroke={`url(#${goldId})`}
-        strokeWidth="1.5"
-        opacity="0.88"
-      />
-      <circle
-        cx="50"
-        cy="50"
-        r="28.5"
-        fill="none"
-        stroke="rgba(248, 230, 168, 0.4)"
-        strokeWidth="0.8"
-        strokeDasharray="2.5 2.5"
-      />
-
-      {/* Diagonal secondary star rays */}
+      <circle cx="40" cy="55" r="28" fill="none" stroke={`url(#${goldId})`} strokeWidth="1.6" />
       <path
-        d="M27 27l18 14-4 4-14-18zm46 0L55 41l4 4 14-18zM27 73l18-14-4-4-14 18zm46 0L55 59l4-4 14 18z"
-        fill={`url(#${goldId})`}
-        opacity="0.72"
-      />
-
-      {/* Main 4-point compass star */}
-      <path
-        d="M50 13l7 30 30 7-30 7-7 30-7-30-30-7 30-7z"
+        d="M40 16l6.5 31.5L74 55l-27.5 7.5L40 94l-6.5-31.5L6 55l27.5-7.5z"
         fill={`url(#${goldId})`}
         stroke="#5a4010"
         strokeWidth="0.9"
         strokeLinejoin="round"
       />
 
-      {/* Center FREE badge */}
       <rect
-        x="26"
-        y="40.5"
-        width="48"
-        height="19"
-        rx="9.5"
-        fill="#0b2418"
+        x="14"
+        y="44"
+        width="52"
+        height="22"
+        rx="11"
+        fill="#081e14"
         stroke={`url(#${goldId})`}
-        strokeWidth="1.4"
+        strokeWidth="1.6"
       />
       <text
-        x="50"
-        y="53.2"
+        x="40"
+        y="59.5"
         textAnchor="middle"
         fontFamily="var(--font-display)"
         fontWeight="700"
-        fontSize="10.8"
-        letterSpacing="0.14em"
-        fill="#f7e3a1"
+        fontSize="12.5"
+        letterSpacing="0.1em"
+        fill="#ffe8a3"
       >
         FREE
       </text>

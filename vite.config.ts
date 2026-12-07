@@ -23,6 +23,7 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,woff2,png,webmanifest}'],
       },
       manifest: {
@@ -32,7 +33,7 @@ export default defineConfig({
         theme_color: '#07281b',
         background_color: '#051a11',
         display: 'standalone',
-        orientation: 'landscape',
+        orientation: 'portrait',
         start_url: './',
         scope: './',
         icons: [

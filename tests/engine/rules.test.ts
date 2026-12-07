@@ -488,4 +488,65 @@ describe('rules engine, normalization, dealing, Jacks, dead cards, and zero-trus
     expect(won3.nextPublic.winnerTeam).toBe('blue');
     expect(won3.nextPublic.scores.blue).toBe(1);
   });
+
+  it('honors custom sequencesToWin = 3 before declaring victory', async () => {
+    const lobby = makeLobbyState(
+      {
+        u1: makeSeat('u1', 'blue', 0),
+        u2: makeSeat('u2', 'red', 1),
+      },
+      { teamCount: 2, maxPlayers: 2, sequencesToWin: 3 },
+    );
+    const dealt = await dealNewMatch(lobby);
+    expect(dealt.publicState.config.sequencesToWin).toBe(3);
+
+    const state = dealt.publicState;
+    const secret = dealt.secret;
+    // Give Blue 1 locked sequence already and 4-in-a-row on row 9 (2nd sequence)
+    state.lockedSequences = [
+      {
+        id: 'seq_blue_1',
+        team: 'blue',
+        cells: [
+          { row: 0, col: 0 },
+          { row: 0, col: 1 },
+          { row: 0, col: 2 },
+          { row: 0, col: 3 },
+          { row: 0, col: 4 },
+        ],
+        createdTurn: 1,
+        createdByUid: 'u1',
+      },
+    ];
+    state.scores.blue = 1;
+    for (const c of [1, 2, 3, 4]) {
+      state.chips[coordKey({ row: 0, col: c })] = {
+        team: 'blue',
+        locked: true,
+        placedByUid: 'u1',
+        turnPlaced: 1,
+      };
+    }
+    for (const c of [1, 2, 3]) {
+      state.chips[coordKey({ row: 9, col: c })] = {
+        team: 'blue',
+        locked: false,
+        placedByUid: 'u1',
+        turnPlaced: 2,
+      };
+    }
+    const card6s: CardInstance = { id: 'seq2_6s', code: '6S', nonce: 'n6s' };
+    secret.commits.u1[card6s.id] = await sha256Hex('6S:n6s');
+
+    const afterSecond = await applyPlayerAction({
+      publicState: state,
+      secret,
+      playerHand: [card6s],
+      actingUid: 'u1',
+      action: { type: 'PLAY_CARD', cardId: 'seq2_6s', target: { row: 9, col: 4 } },
+    });
+    expect(afterSecond.nextPublic.scores.blue).toBe(2);
+    expect(afterSecond.nextPublic.status).toBe('playing');
+    expect(afterSecond.nextPublic.winnerTeam).toBeNull();
+  });
 });

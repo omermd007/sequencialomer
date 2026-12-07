@@ -30,10 +30,20 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
 
   const [autoFollowTurn, setAutoFollowTurn] = useState<boolean>(true);
   const [manualSeatUid, setManualSeatUid] = useState<string>('solo-seat-1');
+  const [labOpen, setLabOpen] = useState<boolean>(false);
   const [busyAction, setBusyAction] = useState<boolean>(false);
   const [labError, setLabError] = useState<string | null>(null);
 
   const turnSeatUid = publicState?.seatOrder[publicState.currentSeatIndex] ?? null;
+
+  useEffect(() => {
+    if (!labOpen) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setLabOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [labOpen]);
 
   useEffect(() => {
     if (!publicState) return;
@@ -71,6 +81,7 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
 
   const isSeat2Bot = Boolean(seat2?.isBot);
   const teamCount: 2 | 3 = publicState?.config.teamCount ?? 2;
+  const sequencesToWin: 1 | 2 | 3 = publicState?.config.sequencesToWin ?? (teamCount === 3 ? 1 : 2);
 
   const runLabAction = async (fn: () => Promise<void>): Promise<void> => {
     soundEngine.unlock();
@@ -92,6 +103,12 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
     });
   };
 
+  const handleSequencesChange = (nextSeq: 1 | 2 | 3): void => {
+    void runLabAction(async () => {
+      await soloTransport.resetSoloMatch({ teamCount, sequencesToWin: nextSeq });
+    });
+  };
+
   const handleToggleSeat2Bot = (): void => {
     if (!publicState) return;
     void runLabAction(async () => {
@@ -101,7 +118,7 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
       } else {
         const tempCount: 2 | 3 = teamCount === 2 ? 3 : 2;
         await soloTransport.resetSoloMatch({ teamCount: tempCount });
-        await soloTransport.resetSoloMatch({ teamCount });
+        await soloTransport.resetSoloMatch({ teamCount, sequencesToWin });
       }
     });
   };
@@ -110,12 +127,14 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
     void runLabAction(async () => {
       await soloTransport.loadSoloPreset(preset, teamCount);
       setAutoFollowTurn(true);
+      setLabOpen(false);
     });
   };
 
   const handleNewGame = (): void => {
     void runLabAction(async () => {
-      await soloTransport.resetSoloMatch({ teamCount });
+      await soloTransport.resetSoloMatch({ teamCount, sequencesToWin });
+      setLabOpen(false);
     });
   };
 
@@ -136,187 +155,234 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
     );
   }
 
-  const soloLabBar = (
-    <div className="solo-lab-bar" role="toolbar" aria-label="Solo Test Lab Controls">
-      <div className="solo-lab-group">
-        <button
-          type="button"
-          className="solo-pill-btn"
-          onClick={() => {
-            soundEngine.unlock();
-            navigateTo('#/');
-          }}
-        >
-          ← Home
-        </button>
-
-        <label className={`solo-auto-toggle ${autoFollowTurn ? 'is-on' : ''}`}>
-          <input
-            type="checkbox"
-            checked={autoFollowTurn}
-            onChange={(e) => {
-              soundEngine.unlock();
-              const next = e.target.checked;
-              setAutoFollowTurn(next);
-              if (next && turnSeatUid) {
-                setManualSeatUid(turnSeatUid);
-              }
-            }}
-          />
-          <span>Auto-Follow Turn</span>
-        </label>
-      </div>
-
-      <span className="solo-lab-divider" aria-hidden="true" />
-
-      {/* Seat Switcher Pills */}
-      <div className="solo-lab-group" role="group" aria-label="Seat hands">
-        {publicState.seatOrder.map((uid) => {
-          const seat = publicState.players[uid];
-          if (!seat) return null;
-          const isSelected = uid === activeSeatUid;
-          const isTurn = publicState.status === 'playing' && uid === turnSeatUid;
-          const handLen = (allHands[uid] ?? []).length;
-          return (
-            <button
-              key={uid}
-              type="button"
-              className={`solo-pill-btn ${isSelected ? 'is-active' : ''} ${isTurn ? 'is-turn' : ''}`}
-              onClick={() => {
-                soundEngine.unlock();
-                setAutoFollowTurn(false);
-                setManualSeatUid(uid);
-              }}
-              title={`Inspect & play ${seat.name}`}
-            >
-              <span
-                className="solo-seat-dot"
-                style={{ backgroundColor: TEAM_META[seat.team].hex }}
-                aria-hidden="true"
-              />
-              <span>{seat.name}</span>
-              <span>({handLen})</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <span className="solo-lab-divider" aria-hidden="true" />
-
-      {/* Board & Bot Controls */}
-      <div className="solo-lab-group">
-        <button
-          type="button"
-          className="solo-pill-btn"
-          disabled={busyAction}
-          onClick={handleToggleTeamCount}
-        >
-          {teamCount === 2 ? '2-Team → 3-Team' : '3-Team → 2-Team'}
-        </button>
-
-        <button
-          type="button"
-          className={`solo-pill-btn ${isSeat2Bot ? 'is-active' : ''}`}
-          disabled={busyAction}
-          onClick={handleToggleSeat2Bot}
-        >
-          Seat 2: {isSeat2Bot ? 'Shark Bot' : 'Human'}
-        </button>
-
-        <button
-          type="button"
-          className="solo-pill-btn"
-          disabled={busyAction}
-          onClick={handleNewGame}
-        >
-          New Game
-        </button>
-      </div>
-
-      <span className="solo-lab-divider" aria-hidden="true" />
-
-      {/* 1-Tap Rule & Animation Test Presets */}
-      <div className="solo-lab-group" role="group" aria-label="Test presets">
-        <button
-          type="button"
-          className="solo-pill-btn solo-preset-btn"
-          disabled={busyAction}
-          onClick={() => handlePreset('jacks-dead')}
-        >
-          Jacks + Dead Card
-        </button>
-        <button
-          type="button"
-          className="solo-pill-btn solo-preset-btn"
-          disabled={busyAction}
-          onClick={() => handlePreset('near-sequence')}
-        >
-          1 Move from Sequence
-        </button>
-        <button
-          type="button"
-          className="solo-pill-btn solo-preset-btn"
-          disabled={busyAction}
-          onClick={() => handlePreset('near-win')}
-        >
-          1 Move from Victory
-        </button>
-      </div>
-
-      {labError ? <span className="warn-note">{labError}</span> : null}
-    </div>
+  const soloDockIcon = (
+    <button
+      type="button"
+      className={`micro-icon-btn${labOpen ? ' is-open' : ''}`}
+      onClick={() => {
+        soundEngine.unlock();
+        setLabOpen((prev) => !prev);
+      }}
+      aria-label="Open Solo Test Lab"
+      aria-expanded={labOpen}
+      title="Solo Test Lab (Seats, Presets, Sequences)"
+    >
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M9 3h6M10 3v5.4L5.2 17.5A2.5 2.5 0 0 0 7.4 21h9.2a2.5 2.5 0 0 0 2.2-3.5L14 8.4V3"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M7.5 15h9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    </button>
   );
 
   return (
-    <GameScreen
-      state={publicState}
-      hand={activeHand}
-      myUid={activeSeatUid}
-      isSpectator={false}
-      connectionStatus={connectionStatus}
-      theme={profile.theme}
-      onChangeTheme={(nextTheme: ThemeId) => onUpdateProfile({ theme: nextTheme })}
-      onPlayCard={async (card: CardInstance, target: Coord) => {
-        if (!activeSeatUid) return;
-        await soloTransport.submitGameAction(
-          publicState.roomCode,
-          {
-            type: 'PLAY_CARD',
-            cardId: card.id,
-            cardCode: card.code,
-            nonce: card.nonce,
-            target,
-          },
-          activeSeatUid,
-        );
-      }}
-      onSwapDead={async (card: CardInstance) => {
-        if (!activeSeatUid) return;
-        await soloTransport.submitGameAction(
-          publicState.roomCode,
-          {
-            type: 'SWAP_DEAD',
-            cardId: card.id,
-            cardCode: card.code,
-            nonce: card.nonce,
-          },
-          activeSeatUid,
-        );
-      }}
-      onSendBanter={async (event: BanterInput) => {
-        await soloTransport.sendBanter(publicState.roomCode, {
-          ...event,
-          fromUid: activeSeatUid ?? undefined,
-        });
-      }}
-      onRematch={() => soloTransport.rematch(publicState.roomCode)}
-      onLeave={() => {
-        navigateTo('#/');
-      }}
-      topBar={soloLabBar}
-      skipStatsTracking={true}
-      forceHost={true}
-      disableMoves={Boolean(activeSeat?.isBot)}
-    />
+    <>
+      <GameScreen
+        state={publicState}
+        hand={activeHand}
+        myUid={activeSeatUid}
+        isSpectator={false}
+        connectionStatus={connectionStatus}
+        theme={profile.theme}
+        onChangeTheme={(nextTheme: ThemeId) => onUpdateProfile({ theme: nextTheme })}
+        onPlayCard={async (card: CardInstance, target: Coord) => {
+          if (!activeSeatUid) return;
+          await soloTransport.submitGameAction(
+            publicState.roomCode,
+            {
+              type: 'PLAY_CARD',
+              cardId: card.id,
+              cardCode: card.code,
+              nonce: card.nonce,
+              target,
+            },
+            activeSeatUid,
+          );
+        }}
+        onSwapDead={async (card: CardInstance) => {
+          if (!activeSeatUid) return;
+          await soloTransport.submitGameAction(
+            publicState.roomCode,
+            {
+              type: 'SWAP_DEAD',
+              cardId: card.id,
+              cardCode: card.code,
+              nonce: card.nonce,
+            },
+            activeSeatUid,
+          );
+        }}
+        onSendBanter={async (event: BanterInput) => {
+          await soloTransport.sendBanter(publicState.roomCode, {
+            ...event,
+            fromUid: activeSeatUid ?? undefined,
+          });
+        }}
+        onRematch={() => soloTransport.rematch(publicState.roomCode)}
+        onLeave={() => {
+          navigateTo('#/');
+        }}
+        extraDockAction={soloDockIcon}
+        skipStatsTracking={true}
+        forceHost={true}
+        disableMoves={Boolean(activeSeat?.isBot)}
+      />
+
+      {labOpen && (
+        <>
+          <div className="sheet-backdrop" onClick={() => setLabOpen(false)} aria-hidden="true" />
+          <div className="bottom-sheet" role="dialog" aria-label="Solo Test Lab Controls">
+            <div className="bottom-sheet__head">
+              <span className="bottom-sheet__title font-display">Solo Test Lab</span>
+              <button
+                type="button"
+                className="bottom-sheet__close"
+                onClick={() => setLabOpen(false)}
+                aria-label="Close Solo Test Lab"
+              >
+                ✕
+              </button>
+            </div>
+
+            {labError ? <p className="warn-note">{labError}</p> : null}
+
+            {/* 1-Tap Presets */}
+            <div className="drawer-section">
+              <div className="drawer-section__head">
+                <span>1-TAP SCENARIOS</span>
+              </div>
+              <div className="solo-sheet-row">
+                <button
+                  type="button"
+                  className="solo-pill-btn solo-preset-btn"
+                  disabled={busyAction}
+                  onClick={() => handlePreset('jacks-dead')}
+                >
+                  Jacks + Dead Card
+                </button>
+                <button
+                  type="button"
+                  className="solo-pill-btn solo-preset-btn"
+                  disabled={busyAction}
+                  onClick={() => handlePreset('near-sequence')}
+                >
+                  1 Move from Sequence
+                </button>
+                <button
+                  type="button"
+                  className="solo-pill-btn solo-preset-btn"
+                  disabled={busyAction}
+                  onClick={() => handlePreset('near-win')}
+                >
+                  1 Move from Victory
+                </button>
+              </div>
+            </div>
+
+            {/* Seat Switcher & Auto-Follow */}
+            <div className="drawer-section">
+              <div className="drawer-section__head">
+                <span>SEAT CONTROL</span>
+                <label className={`solo-auto-toggle ${autoFollowTurn ? 'is-on' : ''}`}>
+                  <input
+                    type="checkbox"
+                    checked={autoFollowTurn}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setAutoFollowTurn(next);
+                      if (next && turnSeatUid) setManualSeatUid(turnSeatUid);
+                    }}
+                  />
+                  <span>Auto-Follow Turn</span>
+                </label>
+              </div>
+              <div className="solo-sheet-row">
+                {publicState.seatOrder.map((uid) => {
+                  const seat = publicState.players[uid];
+                  if (!seat) return null;
+                  const isSelected = uid === activeSeatUid;
+                  const isTurn = publicState.status === 'playing' && uid === turnSeatUid;
+                  const handLen = (allHands[uid] ?? []).length;
+                  return (
+                    <button
+                      key={uid}
+                      type="button"
+                      className={`solo-pill-btn ${isSelected ? 'is-active' : ''} ${isTurn ? 'is-turn' : ''}`}
+                      onClick={() => {
+                        setAutoFollowTurn(false);
+                        setManualSeatUid(uid);
+                        setLabOpen(false);
+                      }}
+                    >
+                      <span
+                        className="solo-seat-dot"
+                        style={{ backgroundColor: TEAM_META[seat.team].hex }}
+                        aria-hidden="true"
+                      />
+                      <span>{seat.name}</span>
+                      <span>({handLen})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Match Rules: Teams, Sequences to Win (2-3), Bot, New Game */}
+            <div className="drawer-section">
+              <div className="drawer-section__head">
+                <span>MATCH SETTINGS</span>
+              </div>
+              <div className="solo-sheet-row">
+                <button
+                  type="button"
+                  className="solo-pill-btn"
+                  disabled={busyAction}
+                  onClick={handleToggleTeamCount}
+                >
+                  {teamCount === 2 ? '2-Team → 3-Team' : '3-Team → 2-Team'}
+                </button>
+
+                {([1, 2, 3] as const)
+                  .filter((n) => teamCount === 3 || n >= 2)
+                  .map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`solo-pill-btn ${sequencesToWin === n ? 'is-active' : ''}`}
+                      disabled={busyAction}
+                      onClick={() => handleSequencesChange(n)}
+                    >
+                      {n} Seq to Win
+                    </button>
+                  ))}
+
+                <button
+                  type="button"
+                  className={`solo-pill-btn ${isSeat2Bot ? 'is-active' : ''}`}
+                  disabled={busyAction}
+                  onClick={handleToggleSeat2Bot}
+                >
+                  Seat 2: {isSeat2Bot ? 'Shark Bot' : 'Human'}
+                </button>
+
+                <button
+                  type="button"
+                  className="solo-pill-btn"
+                  disabled={busyAction}
+                  onClick={handleNewGame}
+                >
+                  New Game
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </>
   );
 }

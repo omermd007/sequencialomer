@@ -14,7 +14,7 @@ export type HomeScreenProps = {
   onResetStats: () => void;
   onCreateRoom: (config: RoomConfig) => Promise<void>;
   onJoinRoom: (roomCode: string) => Promise<void>;
-  onQuickBotMatch: (difficulty: BotDifficulty) => Promise<void>;
+  onQuickBotMatch: (difficulty: BotDifficulty, sequencesToWin: 2 | 3) => Promise<void>;
 };
 
 const SHOT_CLOCK_OPTIONS: readonly { value: 0 | 30 | 45 | 60; label: string }[] = [
@@ -67,11 +67,13 @@ export function HomeScreen({
   }, [avatarPickerOpen]);
 
   const [teamCount, setTeamCount] = useState<2 | 3>(2);
+  const [sequencesToWin, setSequencesToWin] = useState<1 | 2 | 3>(2);
   const [turnTimerSec, setTurnTimerSec] = useState<0 | 30 | 45 | 60>(0);
   const [seriesLength, setSeriesLength] = useState<0 | 1 | 3 | 5>(1);
 
   const [joinCode, setJoinCode] = useState('');
   const [botDifficulty, setBotDifficulty] = useState<BotDifficulty>('tactical');
+  const [botSequencesToWin, setBotSequencesToWin] = useState<2 | 3>(2);
 
   const [busyAction, setBusyAction] = useState<'create' | 'join' | 'bot' | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -103,7 +105,7 @@ export function HomeScreen({
         maxPlayers,
         turnTimerSec,
         seriesLength,
-        sequencesToWin: getSequencesToWin(teamCount),
+        sequencesToWin,
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to create room.');
@@ -138,7 +140,7 @@ export function HomeScreen({
     setErrorMessage(null);
     setBusyAction('bot');
     try {
-      await onQuickBotMatch(botDifficulty);
+      await onQuickBotMatch(botDifficulty, botSequencesToWin);
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to start AI match.');
     } finally {
@@ -339,17 +341,41 @@ export function HomeScreen({
                   <button
                     type="button"
                     className={`seg-pill ${teamCount === 2 ? 'is-active' : ''}`}
-                    onClick={() => setTeamCount(2)}
+                    onClick={() => {
+                      setTeamCount(2);
+                      if (sequencesToWin === 1) setSequencesToWin(2);
+                    }}
                   >
-                    2 Teams · 2 Seq
+                    2 Teams
                   </button>
                   <button
                     type="button"
                     className={`seg-pill ${teamCount === 3 ? 'is-active' : ''}`}
-                    onClick={() => setTeamCount(3)}
+                    onClick={() => {
+                      setTeamCount(3);
+                      setSequencesToWin(getSequencesToWin(3));
+                    }}
                   >
-                    3 Teams · 1 Seq
+                    3 Teams
                   </button>
+                </div>
+              </div>
+
+              <div className="config-group">
+                <span className="config-label">Sequences to Win</span>
+                <div className="segmented-pills">
+                  {([1, 2, 3] as const)
+                    .filter((n) => teamCount === 3 || n >= 2)
+                    .map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`seg-pill ${sequencesToWin === n ? 'is-active' : ''}`}
+                        onClick={() => setSequencesToWin(n)}
+                      >
+                        {n} {n === 1 ? 'Sequence' : 'Sequences'}
+                      </button>
+                    ))}
                 </div>
               </div>
 
@@ -441,20 +467,37 @@ export function HomeScreen({
             <p className="action-card-copy">
               Launch an instant 1v1 match against our heuristic AI engine with zero wait.
             </p>
-            <div className="config-group">
-              <span className="config-label">Bot Difficulty</span>
-              <div className="segmented-pills">
-                {BOT_DIFFICULTIES.map((lvl) => (
-                  <button
-                    key={lvl.value}
-                    type="button"
-                    className={`seg-pill ${botDifficulty === lvl.value ? 'is-active' : ''}`}
-                    onClick={() => setBotDifficulty(lvl.value)}
-                    title={lvl.hint}
-                  >
-                    {lvl.label}
-                  </button>
-                ))}
+            <div className="config-stack">
+              <div className="config-group">
+                <span className="config-label">Bot Difficulty</span>
+                <div className="segmented-pills">
+                  {BOT_DIFFICULTIES.map((lvl) => (
+                    <button
+                      key={lvl.value}
+                      type="button"
+                      className={`seg-pill ${botDifficulty === lvl.value ? 'is-active' : ''}`}
+                      onClick={() => setBotDifficulty(lvl.value)}
+                      title={lvl.hint}
+                    >
+                      {lvl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="config-group">
+                <span className="config-label">Sequences to Win</span>
+                <div className="segmented-pills">
+                  {([2, 3] as const).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`seg-pill ${botSequencesToWin === n ? 'is-active' : ''}`}
+                      onClick={() => setBotSequencesToWin(n)}
+                    >
+                      {n} Sequences
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
             <button

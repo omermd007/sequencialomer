@@ -58,31 +58,27 @@ export function HandTray({
     [hand, selectedCardId],
   );
 
-  const selectedHint = useMemo(() => {
-    if (!selectedCard) {
-      return null;
-    }
-    if (deadByCardId.get(selectedCard.id)) {
-      return deadSwappedThisTurn
-        ? 'Dead card — already swapped once this turn'
-        : 'Dead card — tap "Swap Dead Card" to replace it';
-    }
-    const jackKind = getJackKind(selectedCard.code);
-    if (jackKind === 'two-eyed') {
-      return 'Wild Jack — tap any open space on the board';
-    }
-    if (jackKind === 'one-eyed') {
-      return 'One-Eyed Jack — tap an unlocked opponent chip to remove';
-    }
-    return 'Tap a highlighted card space on the board';
-  }, [deadByCardId, deadSwappedThisTurn, selectedCard]);
-
   const firstDeadCard = useMemo(
     () => hand.find((c) => deadByCardId.get(c.id)) ?? null,
     [deadByCardId, hand],
   );
 
-  const midIndex = (hand.length - 1) / 2;
+  const selectedActionHint = useMemo(() => {
+    if (!selectedCard) {
+      return null;
+    }
+    if (deadByCardId.get(selectedCard.id)) {
+      return deadSwappedThisTurn ? 'Dead card (already swapped)' : 'Tap Swap to replace dead card';
+    }
+    const jackKind = getJackKind(selectedCard.code);
+    if (jackKind === 'two-eyed') {
+      return 'WILD — Tap any cyan open space';
+    }
+    if (jackKind === 'one-eyed') {
+      return 'REMOVE — Tap any pink opponent chip';
+    }
+    return null;
+  }, [deadByCardId, deadSwappedThisTurn, selectedCard]);
 
   return (
     <section
@@ -90,30 +86,22 @@ export function HandTray({
       aria-label="Your playing hand"
       data-my-turn={isMyTurn ? 'true' : 'false'}
     >
-      <div className="hand-tray__status-row">
-        <span
-          className={`hand-tray__turn-pill${isMyTurn && !disabled ? ' hand-tray__turn-pill--live' : ''}`}
-        >
-          <span className="hand-tray__turn-dot" aria-hidden="true" />
-          {disabled ? 'Table Paused' : isMyTurn ? 'Your Turn' : 'Waiting for Turn'}
-        </span>
-
-        {selectedHint ? (
-          <span className="hand-tray__hint">{selectedHint}</span>
-        ) : isMyTurn && !deadSwappedThisTurn && firstDeadCard && !disabled ? (
-          <button
-            type="button"
-            className="hand-tray__quick-swap-pill"
-            onClick={() => onSwapDead(firstDeadCard)}
-          >
-            ↻ Swap Dead Card ({firstDeadCard.code})
-          </button>
-        ) : (
-          <span className="hand-tray__count">
-            {hand.length} {hand.length === 1 ? 'card' : 'cards'}
-          </span>
-        )}
-      </div>
+      {/* Only show a floating micro-banner when needed (Dead swap or Jack hint) to save vertical board space */}
+      {(selectedActionHint || (isMyTurn && !deadSwappedThisTurn && firstDeadCard && !disabled)) && (
+        <div className="hand-tray__micro-alert">
+          {isMyTurn && !deadSwappedThisTurn && firstDeadCard && !disabled ? (
+            <button
+              type="button"
+              className="hand-tray__quick-swap-pill"
+              onClick={() => onSwapDead(firstDeadCard)}
+            >
+              ↻ Swap Dead ({firstDeadCard.code})
+            </button>
+          ) : (
+            <span className="hand-tray__hint">{selectedActionHint}</span>
+          )}
+        </div>
+      )}
 
       <div className="hand-tray__rack" role="listbox" aria-label="Cards in hand">
         {hand.length === 0 ? (
@@ -124,11 +112,6 @@ export function HandTray({
             const isDead = Boolean(deadByCardId.get(card.id));
             const canSwapDead = isMyTurn && !deadSwappedThisTurn && isDead && !disabled;
             const jackKind = getJackKind(card.code);
-
-            // Subtle ergonomic fan angle that stays crisp across 3-7 cards
-            const offset = index - midIndex;
-            const fanAngle = isSelected ? 0 : offset * 1.45;
-            const fanArchY = isSelected ? 0 : Math.abs(offset) * 1.25;
 
             return (
               <div
@@ -142,28 +125,8 @@ export function HandTray({
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                style={
-                  {
-                    '--fan-rotate': `${fanAngle.toFixed(2)}deg`,
-                    '--fan-y': `${fanArchY.toFixed(2)}px`,
-                    zIndex: isSelected ? 20 : index + 1,
-                  } as React.CSSProperties
-                }
+                style={{ zIndex: isSelected ? 20 : index + 1 }}
               >
-                {canSwapDead && (
-                  <button
-                    type="button"
-                    className="hand-card__swap-pill"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSwapDead(card);
-                    }}
-                    aria-label={`Swap Dead Card ${card.code}`}
-                  >
-                    Swap Dead Card
-                  </button>
-                )}
-
                 <button
                   type="button"
                   role="option"
@@ -173,7 +136,11 @@ export function HandTray({
                   disabled={disabled || !isMyTurn}
                   onClick={() => {
                     if (!disabled && isMyTurn) {
-                      onSelectCard(card);
+                      if (canSwapDead && isSelected) {
+                        onSwapDead(card);
+                      } else {
+                        onSelectCard(card);
+                      }
                     }
                   }}
                 >

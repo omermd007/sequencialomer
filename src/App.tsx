@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AVATAR_CATALOG, AvatarSvg } from './assets';
 import { soundEngine } from './audio';
-import { getSequencesToWin } from './engine';
 import { navigateTo, useHashRoute } from './hooks/useHashRoute';
 import { useRoomSession } from './hooks/useRoomSession';
 import { GameScreen } from './screens/GameScreen';
@@ -382,7 +381,7 @@ export function App() {
   );
 
   const handleQuickBotMatch = useCallback(
-    async (difficulty: BotDifficulty) => {
+    async (difficulty: BotDifficulty, sequencesToWin: 2 | 3 = 2) => {
       const latest = loadProfile();
       const { roomCode } = await localTransport.createRoom({
         hostName: latest.name.trim() || 'Player',
@@ -392,7 +391,7 @@ export function App() {
           maxPlayers: 2,
           turnTimerSec: 0,
           seriesLength: 1,
-          sequencesToWin: getSequencesToWin(2),
+          sequencesToWin,
         },
       });
       await localTransport.addBot(roomCode, 'red', difficulty);

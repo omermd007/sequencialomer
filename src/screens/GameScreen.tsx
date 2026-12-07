@@ -33,7 +33,7 @@ export type GameScreenProps = {
   onSendBanter: (event: BanterInput) => Promise<void> | void;
   onRematch: () => Promise<void> | void;
   onLeave: () => Promise<void> | void;
-  topBar?: React.ReactNode;
+  extraDockAction?: React.ReactNode;
   skipStatsTracking?: boolean;
   forceHost?: boolean;
   disableMoves?: boolean;
@@ -53,14 +53,13 @@ export function GameScreen({
   onSendBanter,
   onRematch,
   onLeave,
-  topBar,
+  extraDockAction,
   skipStatsTracking = false,
   forceHost = false,
   disableMoves = false,
   forceBypassLandscapeGate = false,
 }: GameScreenProps) {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const [xrayPeek, setXrayPeek] = useState(false);
   const [activeReplayIndex, setActiveReplayIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -315,71 +314,65 @@ export function GameScreen({
   return (
     <LandscapeGate forceBypass={forceBypassLandscapeGate}>
       <div className="game-screen-shell">
-        {topBar ? <div className="game-screen-topbar">{topBar}</div> : null}
-
         <div className="game-screen-workspace">
+          {actionError ? (
+            <div className="game-inline-error" role="alert">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={() => setActionError(null)}
+                aria-label="Dismiss move error"
+              >
+                ✕
+              </button>
+            </div>
+          ) : null}
+
+          <div className="game-board-stage">
+            <GameBoard
+              state={state}
+              legalTargetKeys={legalTargetKeys}
+              selectedCard={selectedCard?.code ?? null}
+              replayFrame={activeReplayFrame}
+              onCellClick={handleCellClick}
+            />
+          </div>
+
+          {!isSpectator ? (
+            <div className="game-hand-stage">
+              <HandTray
+                hand={hand}
+                chips={state.chips}
+                selectedCardId={selectedCardId}
+                isMyTurn={isMyTurn}
+                deadSwappedThisTurn={state.deadSwappedThisTurn}
+                disabled={
+                  submitting ||
+                  disableMoves ||
+                  state.status !== 'playing' ||
+                  activeReplayIndex !== null
+                }
+                onSelectCard={handleSelectCard}
+                onSwapDead={handleSwapDead}
+              />
+            </div>
+          ) : (
+            <div className="spectator-banner">
+              Spectator Mode — Watching live tabletop play
+            </div>
+          )}
+
           <TableHud
             state={state}
             myUid={myUid}
             isSpectator={isSpectator}
             connectionStatus={connectionStatus}
             theme={theme}
-            xrayPeek={xrayPeek}
-            onToggleXray={setXrayPeek}
             onChangeTheme={onChangeTheme}
             onSendBanter={onSendBanter}
             onLeave={onLeave}
+            extraDockAction={extraDockAction}
           />
-
-          <div className="game-board-and-hand">
-            {actionError ? (
-              <div className="game-inline-error" role="alert">
-                <span>{actionError}</span>
-                <button
-                  type="button"
-                  onClick={() => setActionError(null)}
-                  aria-label="Dismiss move error"
-                >
-                  ✕
-                </button>
-              </div>
-            ) : null}
-
-            <div className="game-board-stage">
-              <GameBoard
-                state={state}
-                legalTargetKeys={legalTargetKeys}
-                selectedCard={selectedCard?.code ?? null}
-                xrayPeek={xrayPeek}
-                replayFrame={activeReplayFrame}
-                onCellClick={handleCellClick}
-              />
-            </div>
-
-            {!isSpectator ? (
-              <div className="game-hand-stage">
-                <HandTray
-                  hand={hand}
-                  chips={state.chips}
-                  selectedCardId={selectedCardId}
-                  isMyTurn={isMyTurn}
-                  deadSwappedThisTurn={state.deadSwappedThisTurn}
-                  disabled={
-                    submitting ||
-                    disableMoves ||
-                    state.status !== 'playing' ||
-                    activeReplayIndex !== null
-                  }
-                  onSelectCard={handleSelectCard}
-                  onSwapDead={handleSwapDead}
-                />
-              </div>
-            ) : (
-              <div className="spectator-banner">
-                Spectator Mode — Watching live tabletop play
-              </div>
-            )}
-          </div>
 
           {state.status === 'finished' ? (
             <VictoryOverlay

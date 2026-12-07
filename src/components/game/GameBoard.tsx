@@ -9,7 +9,6 @@ export interface GameBoardProps {
   state: PublicGameState;
   legalTargetKeys: Set<string>;
   selectedCard: CardCode | null;
-  xrayPeek: boolean;
   replayFrame?: ReplayFrame | null;
   onCellClick: (coord: Coord) => void;
 }
@@ -42,7 +41,6 @@ export function GameBoard({
   state,
   legalTargetKeys,
   selectedCard,
-  xrayPeek,
   replayFrame = null,
   onCellClick,
 }: GameBoardProps): React.JSX.Element {
@@ -58,6 +56,7 @@ export function GameBoard({
     [selectedCard],
   );
   const isOneEyedSelected = jackKind === 'one-eyed';
+  const hasSelection = !isReplay && legalTargetKeys.size > 0;
 
   const lastMoveKey = useMemo(() => {
     if (isReplay) {
@@ -79,8 +78,8 @@ export function GameBoard({
     <section
       className="sq-board-stage game-surface"
       aria-label="Sequence 10 by 10 game board"
-      data-xray={xrayPeek ? 'true' : 'false'}
       data-replay={isReplay ? 'true' : 'false'}
+      data-has-selection={hasSelection ? 'true' : 'false'}
     >
       <div className="game-board-bezel">
         <div className="game-board-felt">
@@ -111,6 +110,7 @@ export function GameBoard({
                 const cellClasses = [
                   'board-cell',
                   corner ? 'board-cell--corner' : 'board-cell--card',
+                  hasSelection && !isLegal ? 'board-cell--dimmed' : '',
                   isLegal
                     ? isOneEyedSelected
                       ? 'board-cell--target-remove'
@@ -153,12 +153,16 @@ export function GameBoard({
                       <PlayingCardSvg
                         code={cellCode}
                         variant="board"
-                        isHighlighted={isLegal}
+                        isHighlighted={isLegal && !isOneEyedSelected}
                         className="board-cell__svg"
                       />
                     )}
 
-                    {/* Target indicators */}
+                    {/* High-visibility Legal Target Overlays */}
+                    {isLegal && !isOneEyedSelected && (
+                      <span className="board-cell__place-beacon" aria-hidden="true" />
+                    )}
+
                     {isLegal && isOneEyedSelected && (
                       <span className="board-cell__crosshair" aria-hidden="true">
                         <span className="board-cell__crosshair-corner board-cell__crosshair-corner--tl" />
@@ -168,7 +172,7 @@ export function GameBoard({
                       </span>
                     )}
 
-                    {/* Last-move Spotlight Halo + Arrival Tracer */}
+                    {/* Last-move Spotlight Halo */}
                     {isLastMove && (
                       <span
                         className={`board-cell__last-halo${
@@ -178,7 +182,7 @@ export function GameBoard({
                       />
                     )}
 
-                    {/* Placed Casino Chip */}
+                    {/* Placed Casino Chip (lower-centered so big top rank & suit remain legible!) */}
                     {chipTeam && !corner && (
                       <span
                         className={`board-chip-wrap${
@@ -193,7 +197,6 @@ export function GameBoard({
                         <CasinoChipSvg
                           team={chipTeam}
                           locked={chipLocked}
-                          ghost={xrayPeek}
                           animateDrop={shouldAnimateDrop && dominoDelay === undefined}
                           className="board-chip-svg"
                         />

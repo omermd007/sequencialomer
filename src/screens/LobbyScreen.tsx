@@ -409,6 +409,27 @@ export function LobbyScreen({
             </div>
 
             <div className="config-group">
+              <span className="config-label">Sequences to Win</span>
+              <div className="segmented-pills">
+                {([1, 2, 3] as const)
+                  .filter((n) => state.config.teamCount === 3 || n >= 2)
+                  .map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={!isHost || busyAction !== null}
+                      className={`seg-pill ${state.config.sequencesToWin === n ? 'is-active' : ''}`}
+                      onClick={() => {
+                        void runAction('config', () => onUpdateConfig({ sequencesToWin: n }));
+                      }}
+                    >
+                      {n} {n === 1 ? 'Seq' : 'Seq'}
+                    </button>
+                  ))}
+              </div>
+            </div>
+
+            <div className="config-group">
               <span className="config-label">Max Seats</span>
               <div className="segmented-pills">
                 {validPlayerCounts.map((count) => (
