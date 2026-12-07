@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <radialGradient id="bg192" cx="44%" cy="36%" r="76%">
+      <stop offset="0%" stop-color="#13593c" />
+      <stop offset="60%" stop-color="#082d1e" />
+      <stop offset="100%" stop-color="#041910" />
+    </radialGradient>
+    <linearGradient id="gold192" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbeab2" />
+      <stop offset="48%" stop-color="#d8b35e" />
+      <stop offset="100%" stop-color="#8f671b" />
+    </linearGradient>
+    <radialGradient id="blue192" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="60%" stop-color="#1e62d0" />
+      <stop offset="100%" stop-color="#10377a" />
+    </radialGradient>
+    <radialGradient id="red192" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="60%" stop-color="#d62839" />
+      <stop offset="100%" stop-color="#881320" />
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed baize backdrop for maskable icons -->
+  <rect width="192" height="192" fill="url(#bg192)" />
+
+  <!-- Outer brass casino ring inside maskable safe zone -->
+  <circle cx="96" cy="96" r="66" fill="#062216" stroke="url(#gold192)" stroke-width="4" />
+  <circle cx="96" cy="96" r="58" fill="none" stroke="rgba(251, 234, 178, 0.35)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+  <!-- Compass star rays -->
+  <path d="M56 56l32 25-7 7-25-32zm80 0l-32 25 7 7 25-32zM56 136l32-25-7-7-25 32zm80 0l-32-25 7-7 25 32z" fill="url(#gold192)" opacity="0.7" />
+  <path d="M96 34l11 51 51 11-51 11-11 51-11-51-51-11 51-11z" fill="url(#gold192)" stroke="#4f370c" stroke-width="1.5" stroke-linejoin="round" />
+
+  <!-- Dual team casino chips -->
+  <g>
+    <circle cx="72" cy="96" r="22" fill="url(#blue192)" stroke="#fbf6eb" stroke-width="3" />
+    <circle cx="72" cy="96" r="19" fill="none" stroke="#fbf6eb" stroke-width="3.5" stroke-dasharray="6 9" opacity="0.9" />
+    <circle cx="72" cy="96" r="12" fill="none" stroke="url(#gold192)" stroke-width="1.6" />
+  </g>
+  <g>
+    <circle cx="120" cy="96" r="22" fill="url(#red192)" stroke="#fbf6eb" stroke-width="3" />
+    <circle cx="120" cy="96" r="19" fill="none" stroke="#fbf6eb" stroke-width="3.5" stroke-dasharray="6 9" opacity="0.9" />
+    <circle cx="120" cy="96" r="12" fill="none" stroke="url(#gold192)" stroke-width="1.6" />
+  </g>
+
+  <!-- Central Sequence crown seal -->
+  <circle cx="96" cy="96" r="18" fill="#07281b" stroke="url(#gold192)" stroke-width="3" />
+  <path d="M86 101l-2-10 6 4 6-8 6 8 6-4-2 10z" fill="url(#gold192)" stroke="#422c07" stroke-width="1" stroke-linejoin="round" />
+  <rect x="87" y="102.5" width="18" height="3" rx="1" fill="#fbeab2" />
+</svg>

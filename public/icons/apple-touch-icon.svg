@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" width="180" height="180">
+  <defs>
+    <radialGradient id="bgApple" cx="44%" cy="36%" r="76%">
+      <stop offset="0%" stop-color="#13593c" />
+      <stop offset="60%" stop-color="#082d1e" />
+      <stop offset="100%" stop-color="#041910" />
+    </radialGradient>
+    <linearGradient id="goldApple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbeab2" />
+      <stop offset="48%" stop-color="#d8b35e" />
+      <stop offset="100%" stop-color="#8f671b" />
+    </linearGradient>
+    <radialGradient id="blueApple" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="60%" stop-color="#1e62d0" />
+      <stop offset="100%" stop-color="#10377a" />
+    </radialGradient>
+    <radialGradient id="redApple" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="60%" stop-color="#d62839" />
+      <stop offset="100%" stop-color="#881320" />
+    </radialGradient>
+  </defs>
+
+  <rect width="180" height="180" fill="url(#bgApple)" />
+  <circle cx="90" cy="90" r="64" fill="#062216" stroke="url(#goldApple)" stroke-width="3.8" />
+  <circle cx="90" cy="90" r="56" fill="none" stroke="rgba(251, 234, 178, 0.35)" stroke-width="1.4" stroke-dasharray="4 4" />
+
+  <path d="M52 52l30 24-6 6-24-30zm76 0l-30 24 6 6 24-30zM52 128l30-24-6-6-24 30zm76 0l-30-24 6-6 24 30z" fill="url(#goldApple)" opacity="0.7" />
+  <path d="M90 30l10 49 49 11-49 11-10 49-10-49-49-11 49-11z" fill="url(#goldApple)" stroke="#4f370c" stroke-width="1.4" stroke-linejoin="round" />
+
+  <circle cx="67" cy="90" r="21" fill="url(#blueApple)" stroke="#fbf6eb" stroke-width="2.8" />
+  <circle cx="67" cy="90" r="18" fill="none" stroke="#fbf6eb" stroke-width="3.2" stroke-dasharray="5.5 8.5" opacity="0.9" />
+  <circle cx="113" cy="90" r="21" fill="url(#redApple)" stroke="#fbf6eb" stroke-width="2.8" />
+  <circle cx="113" cy="90" r="18" fill="none" stroke="#fbf6eb" stroke-width="3.2" stroke-dasharray="5.5 8.5" opacity="0.9" />
+
+  <circle cx="90" cy="90" r="17" fill="#07281b" stroke="url(#goldApple)" stroke-width="2.8" />
+  <path d="M81 95l-2-9.5 5.5 3.8 5.5-7.8 5.5 7.8 5.5-3.8-2 9.5z" fill="url(#goldApple)" stroke="#422c07" stroke-width="1" stroke-linejoin="round" />
+  <rect x="82" y="96.5" width="16" height="2.8" rx="1" fill="#fbeab2" />
+</svg>

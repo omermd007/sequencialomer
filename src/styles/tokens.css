@@ -1,0 +1,72 @@
+/* ==========================================================================
+   SEQUENCE — Royal Tabletop Design Tokens
+   Typography, spacing, radii, z-index layers, motion curves, and team colors.
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  /* Safe-area insets for notched phones & PWAs */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Z-index hierarchy */
+  --z-board: 1;
+  --z-chips: 5;
+  --z-beam: 10;
+  --z-hud: 20;
+  --z-hand: 25;
+  --z-popover: 40;
+  --z-modal: 60;
+  --z-victory: 70;
+  --z-gate: 90;
+
+  /* Tactile motion curves */
+  --ease-tactile: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
+
+  /* Playing card ink colors */
+  --ink-crimson: #c81e2b;
+  --ink-spade: #141923;
+
+  /* Semantic statuses */
+  --status-ok: #22c55e;
+  --status-warn: #f59e0b;
+  --status-danger: #ef4444;
+
+  /* Team identity tokens */
+  --team-blue: #1e62d0;
+  --team-blue-light: #60a5fa;
+  --team-blue-deep: #133f8a;
+  --team-blue-tint: rgba(30, 98, 208, 0.22);
+
+  --team-red: #d62839;
+  --team-red-light: #fb7185;
+  --team-red-deep: #8f1622;
+  --team-red-tint: rgba(214, 40, 57, 0.22);
+
+  --team-green: #16a364;
+  --team-green-light: #4ade80;
+  --team-green-deep: #0b5c37;
+  --team-green-tint: rgba(22, 163, 100, 0.22);
+
+  /* Shared shadow scale */
+  --shadow-card: 0 3px 8px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-card-lift: 0 14px 28px rgba(0, 0, 0, 0.48), 0 4px 10px rgba(0, 0, 0, 0.3);
+  --shadow-panel: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}

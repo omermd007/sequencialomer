@@ -1,0 +1,187 @@
+/* ==========================================================================
+   SEQUENCE — Tactile Luxury Tabletop Themes
+   1. Monte Carlo Emerald (default)
+   2. Midnight Obsidian
+   3. Warm Walnut
+   ========================================================================== */
+
+:root,
+[data-theme='emerald'] {
+  --table-bg-base: #041b12;
+  --table-bg-mid: #082d1e;
+  --table-bg-light: #0b3d29;
+  --table-felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 0h12v1H0zm0 6h12v1H0z' fill='%23ffffff' fill-opacity='0.024'/%3E%3Cpath d='M0 0h1v12H0zm6 0h1v12H6z' fill='%23000000' fill-opacity='0.055'/%3E%3Cpath d='M3 3h1v1H3zm6 6h1v1H9z' fill='%23d8b35e' fill-opacity='0.025'/%3E%3C/svg%3E");
+  --table-surface-bg:
+    radial-gradient(ellipse 82% 76% at 50% 42%, rgba(26, 114, 77, 0.42) 0%, rgba(11, 61, 41, 0.35) 48%, rgba(4, 27, 18, 0.94) 100%),
+    var(--table-felt-texture),
+    linear-gradient(160deg, #0b3d29 0%, #072b1c 52%, #041b12 100%);
+
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(20, 96, 65, 0.55) 0%, rgba(9, 52, 35, 0.92) 72%, #052216 100%),
+    var(--table-felt-texture);
+  --felt-cell-gap: rgba(4, 21, 14, 0.65);
+
+  /* Antique brushed brass bezel & trim */
+  --accent-gold: #d8b35e;
+  --accent-gold-bright: #f2d991;
+  --accent-gold-muted: #9a7a32;
+  --accent-gold-glow: rgba(216, 179, 94, 0.45);
+  --bezel-gradient: linear-gradient(145deg, #271a0d 0%, #5c421c 22%, #b79144 48%, #4d3616 76%, #1f140a 100%);
+  --bezel-inner-line: rgba(242, 217, 145, 0.35);
+  --bezel-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.58),
+    0 0 0 1px rgba(216, 179, 94, 0.36),
+    inset 0 1px 1px rgba(255, 240, 195, 0.28);
+
+  /* Warm ivory-linen card faces */
+  --card-face: #fbf6eb;
+  --card-face-alt: #f3ead6;
+  --card-border: #d9ccb0;
+  --card-inner-border: rgba(138, 114, 68, 0.24);
+  --card-shadow: 0 2px 5px rgba(2, 14, 9, 0.38);
+
+  /* Elevated tabletop panels */
+  --panel-bg: rgba(5, 31, 21, 0.84);
+  --panel-bg-elevated: rgba(8, 43, 29, 0.94);
+  --panel-border: rgba(216, 179, 94, 0.28);
+  --panel-border-strong: rgba(216, 179, 94, 0.52);
+
+  /* Text */
+  --text-primary: #f9f5eb;
+  --text-secondary: #cbdacd;
+  --text-muted: #8ea898;
+  --text-on-accent: #191306;
+
+  /* Controls */
+  --button-primary-bg: linear-gradient(180deg, #ecd084 0%, #d8b35e 52%, #b8913b 100%);
+  --button-primary-hover: linear-gradient(180deg, #f6dc95 0%, #e1bc66 52%, #c49c43 100%);
+  --button-primary-text: #1b1305;
+  --button-secondary-bg: rgba(14, 62, 43, 0.72);
+  --button-secondary-hover: rgba(21, 83, 58, 0.88);
+  --button-secondary-border: rgba(216, 179, 94, 0.34);
+
+  /* Team contrast tokens */
+  --team-blue: #1e62d0;
+  --team-red: #d62839;
+  --team-green: #16a364;
+}
+
+[data-theme='obsidian'] {
+  --table-bg-base: #070a0f;
+  --table-bg-mid: #0d121b;
+  --table-bg-light: #131924;
+  --table-felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M0 0l10 10M10 0L0 10' stroke='%23ffffff' stroke-opacity='0.018' stroke-width='0.6'/%3E%3C/svg%3E");
+  --table-surface-bg:
+    radial-gradient(ellipse 80% 74% at 50% 42%, rgba(36, 48, 69, 0.52) 0%, rgba(19, 25, 36, 0.65) 52%, rgba(7, 10, 15, 0.96) 100%),
+    var(--table-felt-texture),
+    linear-gradient(160deg, #131924 0%, #0c1018 54%, #070a0f 100%);
+
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(32, 43, 62, 0.65) 0%, rgba(15, 20, 30, 0.94) 74%, #080b11 100%),
+    var(--table-felt-texture);
+  --felt-cell-gap: rgba(5, 7, 11, 0.75);
+
+  /* Champagne gold trim */
+  --accent-gold: #e5c883;
+  --accent-gold-bright: #f8e5b4;
+  --accent-gold-muted: #9f864d;
+  --accent-gold-glow: rgba(229, 200, 131, 0.45);
+  --bezel-gradient: linear-gradient(145deg, #161b24 0%, #313a4b 24%, #b99f62 49%, #2c3444 76%, #0f131b 100%);
+  --bezel-inner-line: rgba(248, 229, 180, 0.34);
+  --bezel-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(229, 200, 131, 0.34),
+    inset 0 1px 1px rgba(255, 246, 219, 0.24);
+
+  /* Crisp alabaster cards */
+  --card-face: #f7f9fc;
+  --card-face-alt: #ebf0f7;
+  --card-border: #ccd5e3;
+  --card-inner-border: rgba(84, 98, 122, 0.22);
+  --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+
+  /* Elevated tabletop panels */
+  --panel-bg: rgba(12, 16, 24, 0.86);
+  --panel-bg-elevated: rgba(19, 25, 36, 0.95);
+  --panel-border: rgba(229, 200, 131, 0.25);
+  --panel-border-strong: rgba(229, 200, 131, 0.5);
+
+  /* Text */
+  --text-primary: #f6f8fc;
+  --text-secondary: #c5cedd;
+  --text-muted: #8492a8;
+  --text-on-accent: #14120a;
+
+  /* Controls */
+  --button-primary-bg: linear-gradient(180deg, #f3dca2 0%, #e5c883 52%, #bfa059 100%);
+  --button-primary-hover: linear-gradient(180deg, #fbe8b8 0%, #edd18f 52%, #ccac64 100%);
+  --button-primary-text: #151208;
+  --button-secondary-bg: rgba(25, 33, 48, 0.76);
+  --button-secondary-hover: rgba(36, 47, 67, 0.92);
+  --button-secondary-border: rgba(229, 200, 131, 0.32);
+
+  /* Team contrast tokens */
+  --team-blue: #1e62d0;
+  --team-red: #d62839;
+  --team-green: #16a364;
+}
+
+[data-theme='walnut'] {
+  --table-bg-base: #160b06;
+  --table-bg-mid: #24130b;
+  --table-bg-light: #321d12;
+  --table-felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cpath d='M0 4c16-3 32 3 48 0s16 2 16 2M0 14c18 2 34-3 50 0s14-1 14-1M0 21c14-2 28 2 44-1s20 2 20 2' fill='none' stroke='%23cfa063' stroke-opacity='0.045' stroke-width='0.9'/%3E%3C/svg%3E");
+  --table-surface-bg:
+    radial-gradient(ellipse 84% 76% at 50% 42%, rgba(92, 52, 29, 0.46) 0%, rgba(50, 29, 18, 0.56) 50%, rgba(22, 11, 6, 0.95) 100%),
+    var(--table-felt-texture),
+    linear-gradient(160deg, #321d12 0%, #24140c 52%, #160b06 100%);
+
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(76, 44, 25, 0.62) 0%, rgba(39, 22, 13, 0.94) 74%, #180c07 100%),
+    var(--table-felt-texture);
+  --felt-cell-gap: rgba(18, 9, 5, 0.72);
+
+  /* Heritage bronze trim */
+  --accent-gold: #cfa063;
+  --accent-gold-bright: #ecc791;
+  --accent-gold-muted: #8a6434;
+  --accent-gold-glow: rgba(207, 160, 99, 0.45);
+  --bezel-gradient: linear-gradient(145deg, #1b0e08 0%, #4e2d1a 22%, #b07f47 48%, #472816 76%, #180b06 100%);
+  --bezel-inner-line: rgba(236, 199, 145, 0.34);
+  --bezel-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(207, 160, 99, 0.34),
+    inset 0 1px 1px rgba(250, 225, 190, 0.25);
+
+  /* Parchment-cream cards */
+  --card-face: #f8f0df;
+  --card-face-alt: #eee1c7;
+  --card-border: #d4bf9b;
+  --card-inner-border: rgba(126, 94, 52, 0.24);
+  --card-shadow: 0 2px 6px rgba(14, 6, 2, 0.42);
+
+  /* Elevated tabletop panels */
+  --panel-bg: rgba(30, 16, 10, 0.86);
+  --panel-bg-elevated: rgba(44, 24, 15, 0.95);
+  --panel-border: rgba(207, 160, 99, 0.28);
+  --panel-border-strong: rgba(207, 160, 99, 0.52);
+
+  /* Text */
+  --text-primary: #fbf3e6;
+  --text-secondary: #dfd0ba;
+  --text-muted: #ac967c;
+  --text-on-accent: #1c1107;
+
+  /* Controls */
+  --button-primary-bg: linear-gradient(180deg, #e5be84 0%, #cfa063 52%, #a87a3f 100%);
+  --button-primary-hover: linear-gradient(180deg, #efcb96 0%, #d8aa6f 52%, #b68649 100%);
+  --button-primary-text: #1c1005;
+  --button-secondary-bg: rgba(58, 33, 20, 0.76);
+  --button-secondary-hover: rgba(78, 46, 28, 0.9);
+  --button-secondary-border: rgba(207, 160, 99, 0.34);
+
+  /* Team contrast tokens */
+  --team-blue: #1e62d0;
+  --team-red: #d62839;
+  --team-green: #16a364;
+}

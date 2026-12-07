@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="42%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#115237" />
+      <stop offset="65%" stop-color="#082d1e" />
+      <stop offset="100%" stop-color="#041910" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#faeaaf" />
+      <stop offset="50%" stop-color="#d8b35e" />
+      <stop offset="100%" stop-color="#966e20" />
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="url(#gold)" stroke-width="2.4" />
+  <circle cx="32" cy="32" r="22" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity="0.85" />
+
+  <!-- Four-point compass rose -->
+  <path d="M32 10l4.5 17.5L54 32l-17.5 4.5L32 54l-4.5-17.5L10 32l17.5-4.5z" fill="url(#gold)" />
+
+  <!-- Overlapping miniature Royal Blue & Crimson Red chips -->
+  <circle cx="24.5" cy="32" r="8.5" fill="#1e62d0" stroke="#fbf6eb" stroke-width="1.6" />
+  <circle cx="39.5" cy="32" r="8.5" fill="#d62839" stroke="#fbf6eb" stroke-width="1.6" />
+  <circle cx="32" cy="32" r="6" fill="#07281b" stroke="url(#gold)" stroke-width="1.5" />
+  <circle cx="32" cy="32" r="2.2" fill="#faeaaf" />
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg512" cx="44%" cy="36%" r="76%">
+      <stop offset="0%" stop-color="#145c3f" />
+      <stop offset="58%" stop-color="#082e1f" />
+      <stop offset="100%" stop-color="#041910" />
+    </radialGradient>
+    <linearGradient id="gold512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcf0c2" />
+      <stop offset="46%" stop-color="#d8b35e" />
+      <stop offset="100%" stop-color="#8c6419" />
+    </linearGradient>
+    <radialGradient id="blue512" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="60%" stop-color="#1e62d0" />
+      <stop offset="100%" stop-color="#10377a" />
+    </radialGradient>
+    <radialGradient id="red512" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="60%" stop-color="#d62839" />
+      <stop offset="100%" stop-color="#881320" />
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed baize backdrop -->
+  <rect width="512" height="512" fill="url(#bg512)" />
+
+  <!-- Subtle diagonal diamond baize texture -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="rgba(216, 179, 94, 0.14)" stroke-width="2" />
+
+  <!-- Outer brass casino medallion inside maskable safe zone -->
+  <circle cx="256" cy="256" r="176" fill="#062216" stroke="url(#gold512)" stroke-width="10" />
+  <circle cx="256" cy="256" r="154" fill="none" stroke="rgba(252, 240, 194, 0.36)" stroke-width="3" stroke-dasharray="10 10" />
+
+  <!-- Subtle 5-dot sequence line across upper arc -->
+  <g fill="url(#gold512)" opacity="0.88">
+    <circle cx="204" cy="144" r="5" />
+    <circle cx="230" cy="136" r="5.5" />
+    <circle cx="256" cy="133" r="6.5" />
+    <circle cx="282" cy="136" r="5.5" />
+    <circle cx="308" cy="144" r="5" />
+  </g>
+
+  <!-- Compass star rays -->
+  <path d="M148 148l86 68-18 18-68-86zm216 0l-86 68 18 18 68-86zM148 364l86-68-18-18-68 86zm216 0l-86-68 18-18 68 86z" fill="url(#gold512)" opacity="0.7" />
+  <path d="M256 90l29 137 137 29-137 29-29 137-29-137-137-29 137-29z" fill="url(#gold512)" stroke="#4f370c" stroke-width="3.5" stroke-linejoin="round" />
+
+  <!-- Dual team casino chips -->
+  <g>
+    <circle cx="190" cy="256" r="60" fill="url(#blue512)" stroke="#fbf6eb" stroke-width="7" />
+    <circle cx="190" cy="256" r="52" fill="none" stroke="#fbf6eb" stroke-width="9" stroke-dasharray="15 24" opacity="0.92" />
+    <circle cx="190" cy="256" r="34" fill="none" stroke="url(#gold512)" stroke-width="4" />
+  </g>
+  <g>
+    <circle cx="322" cy="256" r="60" fill="url(#red512)" stroke="#fbf6eb" stroke-width="7" />
+    <circle cx="322" cy="256" r="52" fill="none" stroke="#fbf6eb" stroke-width="9" stroke-dasharray="15 24" opacity="0.92" />
+    <circle cx="322" cy="256" r="34" fill="none" stroke="url(#gold512)" stroke-width="4" />
+  </g>
+
+  <!-- Central Sequence crown seal -->
+  <circle cx="256" cy="256" r="48" fill="#07281b" stroke="url(#gold512)" stroke-width="7" />
+  <circle cx="256" cy="256" r="39" fill="none" stroke="rgba(252, 240, 194, 0.3)" stroke-width="2" />
+  <path d="M230 270l-5-27 16 11 15-22 15 22 16-11-5 27z" fill="url(#gold512)" stroke="#422c07" stroke-width="2.5" stroke-linejoin="round" />
+  <rect x="233" y="274" width="46" height="8" rx="3" fill="#fcf0c2" />
+</svg>
