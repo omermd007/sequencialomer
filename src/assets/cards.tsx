@@ -8,6 +8,7 @@ export interface PlayingCardSvgProps {
   selected?: boolean;
   isDead?: boolean;
   isHighlighted?: boolean;
+  hasChip?: boolean;
   cardStyle?: CardStyleId;
   className?: string;
 }
@@ -590,6 +591,7 @@ export function PlayingCardSvg({
   selected = false,
   isDead = false,
   isHighlighted = false,
+  hasChip = false,
   cardStyle: cardStyleProp,
   className,
 }: PlayingCardSvgProps): React.JSX.Element {
@@ -606,6 +608,12 @@ export function PlayingCardSvg({
 
   if (variant === 'board') {
     const faceBgId = `bc-bg-${uid}`;
+    // Soften big center shapes on board tiles so the 10×10 grid breathes cleanly
+    // and placed team chips pop unmistakably while top rank/suit stay 100% bold.
+    const centerPipOpacity = hasChip ? 0.14 : 0.28;
+    const centerAceOpacity = hasChip ? 0.16 : 0.34;
+    const centerCourtOpacity = hasChip ? 0.18 : 0.46;
+
     return (
       <svg
         viewBox="0 0 80 110"
@@ -645,7 +653,7 @@ export function PlayingCardSvg({
           />
         )}
 
-        {/* LARGE ultra-legible top-left Rank */}
+        {/* LARGE ultra-legible top-left Rank (100% crisp contrast) */}
         <text
           x={isTen ? '5' : '7'}
           y="33"
@@ -658,36 +666,40 @@ export function PlayingCardSvg({
           {rank}
         </text>
 
-        {/* Crisp large top-right Suit pip (always visible above center chips) */}
+        {/* Crisp large top-right Suit pip (100% contrast, always visible above center chips) */}
         <SuitGlyph suit={suit} cx={62} cy={22} size={23} color={ink} />
 
-        {/* Lower Artwork: Royal Face Portraits (or Minimal Crown in Tournament), Bold Suit on Numbers & Aces */}
+        {/* Softly Watermarked Lower Artwork: calm board feel + effortless chip visibility */}
         {rank === 'K' ? (
-          theme.isMinimalCourt ? (
-            <MinimalCourtBadge rank="K" suit={suit} ink={ink} cx={40} cy={74} scale={1.06} />
-          ) : (
-            <KingPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
-          )
+          <g opacity={centerCourtOpacity}>
+            {theme.isMinimalCourt ? (
+              <MinimalCourtBadge rank="K" suit={suit} ink={ink} cx={40} cy={74} scale={1.02} />
+            ) : (
+              <KingPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.92} />
+            )}
+          </g>
         ) : rank === 'Q' ? (
-          theme.isMinimalCourt ? (
-            <MinimalCourtBadge rank="Q" suit={suit} ink={ink} cx={40} cy={74} scale={1.06} />
-          ) : (
-            <QueenPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
-          )
+          <g opacity={centerCourtOpacity}>
+            {theme.isMinimalCourt ? (
+              <MinimalCourtBadge rank="Q" suit={suit} ink={ink} cx={40} cy={74} scale={1.02} />
+            ) : (
+              <QueenPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.92} />
+            )}
+          </g>
         ) : rank === 'A' ? (
-          <g>
+          <g opacity={centerAceOpacity}>
             <circle
               cx="40"
               cy="73"
-              r="26"
+              r="24"
               fill={isRed ? theme.aceRingFillRed : theme.aceRingFillBlack}
               stroke={theme.aceRingStroke}
-              strokeWidth="1.6"
+              strokeWidth="1.5"
             />
-            <SuitGlyph suit={suit} cx={40} cy={73} size={42} color={ink} opacity={0.95} />
+            <SuitGlyph suit={suit} cx={40} cy={73} size={38} color={ink} />
           </g>
         ) : (
-          <SuitGlyph suit={suit} cx={40} cy={73} size={44} color={ink} opacity={0.92} />
+          <SuitGlyph suit={suit} cx={40} cy={73} size={40} color={ink} opacity={centerPipOpacity} />
         )}
       </svg>
     );

@@ -339,49 +339,72 @@ class TabletopSoundEngine implements SoundEngine {
   }
 
   playChipClack(): void {
+    triggerHaptic(10, this.hapticsEnabled);
     if (this.muted) return;
     const ready = this.ensureContext();
     if (!ready) return;
     const { ctx, out } = ready;
     const now = ctx.currentTime;
+    // Slight natural pitch variation (±4%) so consecutive plastic chips feel physical
+    const jitter = 0.96 + Math.random() * 0.08;
 
-    // Weighted clay poker chip landing on baize felt
-    // 1. Warm felt thump
-    this.playTone(ctx, out, {
+    // Subtle molded ABS plastic chip landing onto a laminated Sequence board:
+    // 1. Crisp, dry plastic-edge contact transient
+    this.playFilteredNoise(ctx, out, {
       startTime: now,
-      duration: 0.068,
-      type: 'sine',
-      freqStart: 165,
-      freqEnd: 82,
-      peakGain: 0.22,
-      attack: 0.002,
+      duration: 0.014,
+      filterType: 'bandpass',
+      freqStart: 3650 * jitter,
+      freqEnd: 2350 * jitter,
+      q: 2.4,
+      peakGain: 0.11,
     });
-    // 2. Ceramic/clay resonant clack partials
+    // 2. Short hollow plastic shell resonance (two damped inharmonic modes)
     this.playTone(ctx, out, {
       startTime: now,
-      duration: 0.032,
+      duration: 0.022,
       type: 'triangle',
-      freqStart: 1460,
-      freqEnd: 1320,
-      peakGain: 0.12,
+      freqStart: 1920 * jitter,
+      freqEnd: 1710 * jitter,
+      peakGain: 0.068,
       attack: 0.001,
     });
     this.playTone(ctx, out, {
       startTime: now,
-      duration: 0.022,
+      duration: 0.015,
       type: 'sine',
-      freqStart: 2890,
-      peakGain: 0.075,
+      freqStart: 3380 * jitter,
+      freqEnd: 3120 * jitter,
+      peakGain: 0.038,
       attack: 0.001,
     });
-    // 3. Subtle secondary chip settle micro-bounce
+    // 3. Soft laminated board tap (light, never boomy)
     this.playTone(ctx, out, {
-      startTime: now + 0.028,
-      duration: 0.022,
-      type: 'triangle',
-      freqStart: 1620,
-      freqEnd: 1450,
-      peakGain: 0.055,
+      startTime: now + 0.001,
+      duration: 0.03,
+      type: 'sine',
+      freqStart: 270 * jitter,
+      freqEnd: 138 * jitter,
+      peakGain: 0.065,
+      attack: 0.001,
+    });
+    // 4. Tiny secondary plastic micro-settle tick as chip lies flat
+    this.playFilteredNoise(ctx, out, {
+      startTime: now + 0.024,
+      duration: 0.012,
+      filterType: 'bandpass',
+      freqStart: 2550 * jitter,
+      freqEnd: 1950 * jitter,
+      q: 2.2,
+      peakGain: 0.048,
+    });
+    this.playTone(ctx, out, {
+      startTime: now + 0.024,
+      duration: 0.014,
+      type: 'sine',
+      freqStart: 2180 * jitter,
+      freqEnd: 1980 * jitter,
+      peakGain: 0.03,
       attack: 0.001,
     });
   }

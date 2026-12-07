@@ -153,6 +153,7 @@ export function GameBoard({
                         code={cellCode}
                         variant="board"
                         isHighlighted={isLegal && !isOneEyedSelected}
+                        hasChip={Boolean(chipTeam)}
                         className="board-cell__svg"
                       />
                     )}

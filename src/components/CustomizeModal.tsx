@@ -133,6 +133,7 @@ export function CustomizeModal({
                 <PlayingCardSvg
                   code="9D"
                   variant="board"
+                  hasChip
                   cardStyle={profile.cardStyle}
                   className="customize-preview-svg"
                 />
@@ -148,6 +149,7 @@ export function CustomizeModal({
                 <PlayingCardSvg
                   code="7C"
                   variant="board"
+                  hasChip
                   cardStyle={profile.cardStyle}
                   className="customize-preview-svg"
                 />
