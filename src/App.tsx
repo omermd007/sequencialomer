@@ -343,8 +343,9 @@ export function App() {
       boardStyle: profile.boardStyle,
       cardStyle: profile.cardStyle,
       chipStyle: profile.chipStyle,
+      boardArtOpacity: profile.boardArtOpacity,
     }),
-    [profile.boardStyle, profile.cardStyle, profile.chipStyle],
+    [profile.boardStyle, profile.cardStyle, profile.chipStyle, profile.boardArtOpacity],
   );
 
   const handleResetStats = useCallback(() => {

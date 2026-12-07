@@ -235,5 +235,6 @@ export type PlayerProfile = {
   boardStyle: BoardStyleId;
   cardStyle: CardStyleId;
   chipStyle: ChipStyleId;
+  boardArtOpacity: number;
   stats: LifetimeStats;
 };

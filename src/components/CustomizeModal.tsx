@@ -166,6 +166,35 @@ export function CustomizeModal({
           </div>
         </div>
 
+        {/* Live Board Card Shapes Dimmer Bar */}
+        <div className="customize-dimmer">
+          <div className="customize-dimmer__head">
+            <label htmlFor="customize-board-dimmer" className="customize-dimmer__label">
+              Board Card Shapes
+            </label>
+            <span className="customize-dimmer__value">
+              {profile.boardArtOpacity}%
+            </span>
+          </div>
+          <div className="customize-dimmer__row">
+            <span className="customize-dimmer__edge">Subtle</span>
+            <input
+              id="customize-board-dimmer"
+              type="range"
+              min={15}
+              max={100}
+              step={1}
+              value={profile.boardArtOpacity}
+              onChange={(e) =>
+                onUpdateProfile({ boardArtOpacity: Number(e.target.value) })
+              }
+              className="customize-dimmer__range"
+              aria-label="Board card center shapes intensity"
+            />
+            <span className="customize-dimmer__edge">Bold</span>
+          </div>
+        </div>
+
         {/* Category Tabs */}
         <div className="customize-tabs" role="tablist" aria-label="Customization categories">
           {TABS.map((tab) => (

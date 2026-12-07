@@ -88,7 +88,7 @@ export function TableHud({
   onLeave,
   extraDockAction,
 }: TableHudProps): React.JSX.Element {
-  const { boardStyle, cardStyle, chipStyle } = useCustomization();
+  const { boardStyle, cardStyle, chipStyle, boardArtOpacity } = useCustomization();
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [haptics, setHaptics] = useState<boolean>(() => soundEngine.isHapticsEnabled());
@@ -653,6 +653,29 @@ export function TableHud({
                     {c.name}
                   </button>
                 ))}
+              </div>
+            </section>
+
+            <section className="drawer-section">
+              <div className="drawer-section__head">
+                <span>BOARD CARD SHAPES</span>
+                <span className="drawer-dimmer__pct">{boardArtOpacity}%</span>
+              </div>
+              <div className="drawer-dimmer">
+                <span className="drawer-dimmer__edge">Dim</span>
+                <input
+                  type="range"
+                  min={15}
+                  max={100}
+                  step={1}
+                  value={boardArtOpacity}
+                  onChange={(e) =>
+                    updateProfileStore({ boardArtOpacity: Number(e.target.value) })
+                  }
+                  className="drawer-dimmer__range"
+                  aria-label="Board card center shapes brightness"
+                />
+                <span className="drawer-dimmer__edge">Bold</span>
               </div>
             </section>
 

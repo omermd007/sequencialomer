@@ -10,6 +10,7 @@ export interface PlayingCardSvgProps {
   isHighlighted?: boolean;
   hasChip?: boolean;
   cardStyle?: CardStyleId;
+  boardArtOpacity?: number;
   className?: string;
 }
 
@@ -593,9 +594,10 @@ export function PlayingCardSvg({
   isHighlighted = false,
   hasChip = false,
   cardStyle: cardStyleProp,
+  boardArtOpacity: boardArtOpacityProp,
   className,
 }: PlayingCardSvgProps): React.JSX.Element {
-  const { cardStyle: contextCardStyle } = useCustomization();
+  const { cardStyle: contextCardStyle, boardArtOpacity: contextBoardArtOpacity } = useCustomization();
   const activeStyle: CardStyleId = cardStyleProp ?? contextCardStyle;
   const theme = CARD_THEME_TOKENS[activeStyle];
 
@@ -608,11 +610,13 @@ export function PlayingCardSvg({
 
   if (variant === 'board') {
     const faceBgId = `bc-bg-${uid}`;
-    // Soften big center shapes on board tiles so the 10×10 grid breathes cleanly
-    // and placed team chips pop unmistakably while top rank/suit stay 100% bold.
-    const centerPipOpacity = hasChip ? 0.14 : 0.28;
-    const centerAceOpacity = hasChip ? 0.16 : 0.34;
-    const centerCourtOpacity = hasChip ? 0.18 : 0.46;
+    // User-controlled dimmer (15% subtle watermark .. 100% full bold);
+    // top rank & suit pip always remain 100% crisp and legible.
+    const rawPct = boardArtOpacityProp ?? contextBoardArtOpacity;
+    const level = Math.max(0.15, Math.min(1, rawPct / 100));
+    const centerPipOpacity = hasChip ? Math.min(level * 0.55, 0.45) : level;
+    const centerAceOpacity = hasChip ? Math.min(level * 0.6, 0.48) : Math.min(1, level + 0.04);
+    const centerCourtOpacity = hasChip ? Math.min(level * 0.62, 0.52) : Math.min(1, level + 0.08);
 
     return (
       <svg

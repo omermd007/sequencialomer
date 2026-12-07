@@ -5,12 +5,14 @@ export interface CustomizationValue {
   boardStyle: BoardStyleId;
   cardStyle: CardStyleId;
   chipStyle: ChipStyleId;
+  boardArtOpacity: number;
 }
 
 const DEFAULT_CUSTOMIZATION: CustomizationValue = {
   boardStyle: 'classic-brass',
   cardStyle: 'royal-ivory',
   chipStyle: 'casino-clay',
+  boardArtOpacity: 65,
 };
 
 const CustomizationContext = createContext<CustomizationValue>(DEFAULT_CUSTOMIZATION);

@@ -1606,6 +1606,64 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
 
+.customize-dimmer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.customize-dimmer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.customize-dimmer__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.customize-dimmer__value {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-gold-bright);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 179, 94, 0.35);
+  background: rgba(216, 179, 94, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+
+.customize-dimmer__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.customize-dimmer__edge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.customize-dimmer__range {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  accent-color: var(--accent-gold-bright);
+  cursor: pointer;
+}
+
 @media (max-width: 860px) {
   .theme-selector-row,
   .home-actions-grid,

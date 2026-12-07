@@ -74,6 +74,8 @@ export const DEFAULT_STATS: LifetimeStats = {
   bestWinStreak: 0,
 };
 
+export const DEFAULT_BOARD_ART_OPACITY = 65;
+
 export const DEFAULT_PROFILE: PlayerProfile = {
   name: 'Player',
   avatar: 'fox',
@@ -81,6 +83,7 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   boardStyle: 'classic-brass',
   cardStyle: 'royal-ivory',
   chipStyle: 'casino-clay',
+  boardArtOpacity: DEFAULT_BOARD_ART_OPACITY,
   stats: { ...DEFAULT_STATS },
 };
 
@@ -103,6 +106,13 @@ function sanitizeCount(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0
     ? Math.floor(value)
     : 0;
+}
+
+function sanitizeBoardArtOpacity(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return DEFAULT_BOARD_ART_OPACITY;
+  }
+  return Math.max(15, Math.min(100, Math.round(value)));
 }
 
 function sanitizeProfile(raw: unknown): PlayerProfile {
@@ -138,6 +148,8 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
       ? (obj.chipStyle as ChipStyleId)
       : DEFAULT_PROFILE.chipStyle;
 
+  const boardArtOpacity = sanitizeBoardArtOpacity(obj.boardArtOpacity);
+
   const rawStats =
     obj.stats && typeof obj.stats === 'object' ? (obj.stats as Record<string, unknown>) : {};
 
@@ -151,6 +163,7 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
     boardStyle,
     cardStyle,
     chipStyle,
+    boardArtOpacity,
     stats: {
       gamesPlayed: sanitizeCount(rawStats.gamesPlayed),
       wins: sanitizeCount(rawStats.wins),
@@ -187,7 +200,10 @@ export function saveProfile(profile: PlayerProfile): PlayerProfile {
 }
 
 export type ProfileUpdatePatch = Partial<
-  Pick<PlayerProfile, 'name' | 'avatar' | 'theme' | 'boardStyle' | 'cardStyle' | 'chipStyle'>
+  Pick<
+    PlayerProfile,
+    'name' | 'avatar' | 'theme' | 'boardStyle' | 'cardStyle' | 'chipStyle' | 'boardArtOpacity'
+  >
 >;
 
 export function updateProfileStore(patch: ProfileUpdatePatch): PlayerProfile {
@@ -200,6 +216,10 @@ export function updateProfileStore(patch: ProfileUpdatePatch): PlayerProfile {
     boardStyle: patch.boardStyle !== undefined ? patch.boardStyle : current.boardStyle,
     cardStyle: patch.cardStyle !== undefined ? patch.cardStyle : current.cardStyle,
     chipStyle: patch.chipStyle !== undefined ? patch.chipStyle : current.chipStyle,
+    boardArtOpacity:
+      patch.boardArtOpacity !== undefined
+        ? sanitizeBoardArtOpacity(patch.boardArtOpacity)
+        : current.boardArtOpacity,
   };
   applyCustomization(next);
   return saveProfile(next);
