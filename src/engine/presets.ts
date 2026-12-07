@@ -98,9 +98,9 @@ export async function buildSoloPreset(
     },
     [seat2Uid]: {
       uid: seat2Uid,
-      name: 'Red Seat 2',
+      name: 'Green Seat 2',
       avatar: 'fox',
-      team: 'red',
+      team: 'green',
       seatIndex: 1,
       handCount: 0,
       connected: true,
@@ -113,9 +113,9 @@ export async function buildSoloPreset(
   if (teamCount === 3) {
     players[seat3Uid] = {
       uid: seat3Uid,
-      name: 'Green Seat 3',
+      name: 'Red Seat 3',
       avatar: 'owl',
-      team: 'green',
+      team: 'red',
       seatIndex: 2,
       handCount: 0,
       connected: true,
@@ -137,18 +137,18 @@ export async function buildSoloPreset(
 
   if (preset === 'jacks-dead') {
     // AS appears at (5,0) and (7,8) — cover both so AS in Seat 1's hand is dead!
-    placePresetChip(chips, { row: 5, col: 0 }, 'red', seat2Uid, 1);
+    placePresetChip(chips, { row: 5, col: 0 }, 'green', seat2Uid, 1);
     placePresetChip(chips, { row: 7, col: 8 }, 'blue', seat1Uid, 2);
-    // Red unlocked 3-in-a-row threat on Row 3 for One-Eyed Jack removal testing
-    placePresetChip(chips, { row: 3, col: 4 }, 'red', seat2Uid, 3);
-    placePresetChip(chips, { row: 3, col: 5 }, 'red', seat2Uid, 4);
-    placePresetChip(chips, { row: 3, col: 6 }, 'red', seat2Uid, 5);
+    // Green unlocked 3-in-a-row threat on Row 3 for One-Eyed Jack removal testing
+    placePresetChip(chips, { row: 3, col: 4 }, 'green', seat2Uid, 3);
+    placePresetChip(chips, { row: 3, col: 5 }, 'green', seat2Uid, 4);
+    placePresetChip(chips, { row: 3, col: 6 }, 'green', seat2Uid, 5);
     // Blue starter near top-left FREE corner
     placePresetChip(chips, { row: 0, col: 1 }, 'blue', seat1Uid, 4);
     placePresetChip(chips, { row: 0, col: 2 }, 'blue', seat1Uid, 6);
     if (teamCount === 3) {
-      placePresetChip(chips, { row: 8, col: 5 }, 'green', seat3Uid, 3);
-      placePresetChip(chips, { row: 8, col: 6 }, 'green', seat3Uid, 5);
+      placePresetChip(chips, { row: 8, col: 5 }, 'red', seat3Uid, 3);
+      placePresetChip(chips, { row: 8, col: 6 }, 'red', seat3Uid, 5);
     }
 
     seat1Seed.push(
@@ -169,16 +169,16 @@ export async function buildSoloPreset(
     placePresetChip(chips, { row: 0, col: 1 }, 'blue', seat1Uid, 2);
     placePresetChip(chips, { row: 0, col: 2 }, 'blue', seat1Uid, 4);
     placePresetChip(chips, { row: 0, col: 3 }, 'blue', seat1Uid, 6);
-    // Red threatens 4-in-a-row on Row 1: (1,3)..(1,6), needs (1,7)=6S
-    placePresetChip(chips, { row: 1, col: 3 }, 'red', seat2Uid, 1);
-    placePresetChip(chips, { row: 1, col: 4 }, 'red', seat2Uid, 3);
-    placePresetChip(chips, { row: 1, col: 5 }, 'red', seat2Uid, 5);
-    placePresetChip(chips, { row: 1, col: 6 }, 'red', seat2Uid, 7);
+    // Green threatens 4-in-a-row on Row 1: (1,3)..(1,6), needs (1,7)=6S
+    placePresetChip(chips, { row: 1, col: 3 }, 'green', seat2Uid, 1);
+    placePresetChip(chips, { row: 1, col: 4 }, 'green', seat2Uid, 3);
+    placePresetChip(chips, { row: 1, col: 5 }, 'green', seat2Uid, 5);
+    placePresetChip(chips, { row: 1, col: 6 }, 'green', seat2Uid, 7);
 
     if (teamCount === 3) {
-      placePresetChip(chips, { row: 9, col: 1 }, 'green', seat3Uid, 3);
-      placePresetChip(chips, { row: 9, col: 2 }, 'green', seat3Uid, 5);
-      placePresetChip(chips, { row: 9, col: 3 }, 'green', seat3Uid, 7);
+      placePresetChip(chips, { row: 9, col: 1 }, 'red', seat3Uid, 3);
+      placePresetChip(chips, { row: 9, col: 2 }, 'red', seat3Uid, 5);
+      placePresetChip(chips, { row: 9, col: 3 }, 'red', seat3Uid, 7);
     }
 
     seat1Seed.push(
@@ -216,21 +216,21 @@ export async function buildSoloPreset(
         createdByUid: seat1Uid,
       });
 
-      // Red already has 1 locked sequence: (2,3)..(2,7) = AD, AC, KC, QC, 10C
-      const redSeqCells: [Coord, Coord, Coord, Coord, Coord] = [
+      // Green already has 1 locked sequence: (2,3)..(2,7) = AD, AC, KC, QC, 10C
+      const greenSeqCells: [Coord, Coord, Coord, Coord, Coord] = [
         { row: 2, col: 3 },
         { row: 2, col: 4 },
         { row: 2, col: 5 },
         { row: 2, col: 6 },
         { row: 2, col: 7 },
       ];
-      for (const coord of redSeqCells) {
-        placePresetChip(chips, coord, 'red', seat2Uid, 8, true);
+      for (const coord of greenSeqCells) {
+        placePresetChip(chips, coord, 'green', seat2Uid, 8, true);
       }
       lockedSequences.push({
-        id: 'seq_red_8_0',
-        team: 'red',
-        cells: redSeqCells,
+        id: 'seq_green_8_0',
+        team: 'green',
+        cells: greenSeqCells,
         createdTurn: 8,
         createdByUid: seat2Uid,
       });
@@ -240,10 +240,10 @@ export async function buildSoloPreset(
       placePresetChip(chips, { row: 9, col: 2 }, 'blue', seat1Uid, 10);
       placePresetChip(chips, { row: 9, col: 3 }, 'blue', seat1Uid, 11);
 
-      // Red threatens on Row 1
-      placePresetChip(chips, { row: 1, col: 3 }, 'red', seat2Uid, 7);
-      placePresetChip(chips, { row: 1, col: 4 }, 'red', seat2Uid, 9);
-      placePresetChip(chips, { row: 1, col: 5 }, 'red', seat2Uid, 10);
+      // Green threatens on Row 1
+      placePresetChip(chips, { row: 1, col: 3 }, 'green', seat2Uid, 7);
+      placePresetChip(chips, { row: 1, col: 4 }, 'green', seat2Uid, 9);
+      placePresetChip(chips, { row: 1, col: 5 }, 'green', seat2Uid, 10);
 
       seat1Seed.push(
         pullCardFromPool(pool, '6S'),
@@ -261,14 +261,14 @@ export async function buildSoloPreset(
       placePresetChip(chips, { row: 0, col: 2 }, 'blue', seat1Uid, 7);
       placePresetChip(chips, { row: 0, col: 3 }, 'blue', seat1Uid, 10);
 
-      placePresetChip(chips, { row: 1, col: 3 }, 'red', seat2Uid, 2);
-      placePresetChip(chips, { row: 1, col: 4 }, 'red', seat2Uid, 5);
-      placePresetChip(chips, { row: 1, col: 5 }, 'red', seat2Uid, 8);
-      placePresetChip(chips, { row: 1, col: 6 }, 'red', seat2Uid, 11);
+      placePresetChip(chips, { row: 1, col: 3 }, 'green', seat2Uid, 2);
+      placePresetChip(chips, { row: 1, col: 4 }, 'green', seat2Uid, 5);
+      placePresetChip(chips, { row: 1, col: 5 }, 'green', seat2Uid, 8);
+      placePresetChip(chips, { row: 1, col: 6 }, 'green', seat2Uid, 11);
 
-      placePresetChip(chips, { row: 9, col: 1 }, 'green', seat3Uid, 3);
-      placePresetChip(chips, { row: 9, col: 2 }, 'green', seat3Uid, 6);
-      placePresetChip(chips, { row: 9, col: 3 }, 'green', seat3Uid, 9);
+      placePresetChip(chips, { row: 9, col: 1 }, 'red', seat3Uid, 3);
+      placePresetChip(chips, { row: 9, col: 2 }, 'red', seat3Uid, 6);
+      placePresetChip(chips, { row: 9, col: 3 }, 'red', seat3Uid, 9);
 
       seat1Seed.push(
         pullCardFromPool(pool, '9D'),

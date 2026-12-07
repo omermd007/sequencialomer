@@ -394,7 +394,7 @@ export function App() {
           sequencesToWin,
         },
       });
-      await localTransport.addBot(roomCode, 'red', difficulty);
+      await localTransport.addBot(roomCode, 'green', difficulty);
       await localTransport.startGame(roomCode);
       markRoomTransport(roomCode, 'local');
       navigateTo(`#/room/${roomCode}`);

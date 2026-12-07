@@ -118,7 +118,7 @@ export function VictoryOverlay({
   const isReplayActive = activeReplayIndex !== null;
 
   const activeTeams: TeamId[] = useMemo(
-    () => (state.config.teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red']),
+    () => (state.config.teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green']),
     [state.config.teamCount],
   );
 

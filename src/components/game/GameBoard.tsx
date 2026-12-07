@@ -110,7 +110,6 @@ export function GameBoard({
                 const cellClasses = [
                   'board-cell',
                   corner ? 'board-cell--corner' : 'board-cell--card',
-                  hasSelection && !isLegal ? 'board-cell--dimmed' : '',
                   isLegal
                     ? isOneEyedSelected
                       ? 'board-cell--target-remove'

@@ -93,7 +93,7 @@ export function LobbyScreen({
 }: LobbyScreenProps) {
   const isHost = state.hostUid === myUid;
   const activeTeams: TeamId[] = useMemo(
-    () => (state.config.teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red']),
+    () => (state.config.teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green']),
     [state.config.teamCount],
   );
 
@@ -395,7 +395,7 @@ export function LobbyScreen({
                   className={`seg-pill ${state.config.teamCount === 2 ? 'is-active' : ''}`}
                   onClick={() => handleTeamCountChange(2)}
                 >
-                  2 Teams (Blue vs Red)
+                  2 Teams (Blue vs Green)
                 </button>
                 <button
                   type="button"
@@ -403,7 +403,7 @@ export function LobbyScreen({
                   className={`seg-pill ${state.config.teamCount === 3 ? 'is-active' : ''}`}
                   onClick={() => handleTeamCountChange(3)}
                 >
-                  3 Teams (Blue · Red · Green)
+                  3 Teams (Blue · Green · Red)
                 </button>
               </div>
             </div>

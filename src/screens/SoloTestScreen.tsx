@@ -73,7 +73,7 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
   const seat2 = useMemo(() => {
     if (!publicState) return null;
     return (
-      Object.values(publicState.players).find((p) => p.team === 'red') ??
+      Object.values(publicState.players).find((p) => p.team === 'green') ??
       (publicState.seatOrder[1] ? publicState.players[publicState.seatOrder[1]] : null) ??
       null
     );
@@ -114,7 +114,7 @@ export function SoloTestScreen({ profile, onUpdateProfile }: SoloTestScreenProps
     void runLabAction(async () => {
       if (!isSeat2Bot && seat2) {
         await soloTransport.removePlayerOrBot(publicState.roomCode, seat2.uid);
-        await soloTransport.addBot(publicState.roomCode, 'red', 'shark');
+        await soloTransport.addBot(publicState.roomCode, 'green', 'shark');
       } else {
         const tempCount: 2 | 3 = teamCount === 2 ? 3 : 2;
         await soloTransport.resetSoloMatch({ teamCount: tempCount });

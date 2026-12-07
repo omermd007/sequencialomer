@@ -43,7 +43,7 @@ const DEFAULT_SOLO_CODE = 'SOLO';
 const BOT_DELAY_MS = 650;
 
 function pickBalancedTeam(players: Record<string, PlayerSeat>, teamCount: 2 | 3): TeamId {
-  const teams: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const teams: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   const counts: Record<TeamId, number> = { blue: 0, red: 0, green: 0 };
   for (const seat of Object.values(players)) {
     counts[seat.team] = (counts[seat.team] ?? 0) + 1;
@@ -67,9 +67,9 @@ function createDefaultSoloPlayers(teamCount: 2 | 3): Record<string, PlayerSeat> 
     },
     'solo-seat-2': {
       uid: 'solo-seat-2',
-      name: 'Seat 2 (Red)',
+      name: 'Seat 2 (Green)',
       avatar: 'shark',
-      team: 'red',
+      team: 'green',
       seatIndex: 1,
       handCount: 0,
       connected: true,
@@ -81,9 +81,9 @@ function createDefaultSoloPlayers(teamCount: 2 | 3): Record<string, PlayerSeat> 
   if (teamCount === 3) {
     players['solo-seat-3'] = {
       uid: 'solo-seat-3',
-      name: 'Seat 3 (Green)',
+      name: 'Seat 3 (Red)',
       avatar: 'owl',
-      team: 'green',
+      team: 'red',
       seatIndex: 2,
       handCount: 0,
       connected: true,
@@ -494,7 +494,7 @@ export function createSoloTransport(): SoloTransport {
     const nextPlayers = { ...room.publicState.players };
     if (nextTeamCount === 2) {
       for (const [uid, seat] of Object.entries(nextPlayers)) {
-        if (seat.team === 'green') {
+        if (seat.team === 'red') {
           nextPlayers[uid] = {
             ...seat,
             team: pickBalancedTeam(nextPlayers, 2),

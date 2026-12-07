@@ -154,7 +154,7 @@ function toCleanSecret(stored: StoredSecretState): SecretDealerState {
 }
 
 function pickBalancedTeam(players: Record<string, PlayerSeat>, teamCount: 2 | 3): TeamId {
-  const teams: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const teams: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   const counts: Record<TeamId, number> = { blue: 0, red: 0, green: 0 };
   for (const seat of Object.values(players)) {
     counts[seat.team] = (counts[seat.team] ?? 0) + 1;
@@ -163,7 +163,7 @@ function pickBalancedTeam(players: Record<string, PlayerSeat>, teamCount: 2 | 3)
 }
 
 function hasBalancedTeams(players: Record<string, PlayerSeat>, teamCount: 2 | 3): boolean {
-  const required: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const required: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   const counts: Record<TeamId, number> = { blue: 0, red: 0, green: 0 };
   for (const seat of Object.values(players)) {
     counts[seat.team] = (counts[seat.team] ?? 0) + 1;
@@ -1058,7 +1058,7 @@ export function createFirebaseTransport(): RoomTransport {
     const nextPlayers = { ...state.players };
     if (nextTeamCount === 2) {
       for (const [pUid, seat] of Object.entries(nextPlayers)) {
-        if (seat.team === 'green') {
+        if (seat.team === 'red') {
           nextPlayers[pUid] = {
             ...seat,
             team: pickBalancedTeam(nextPlayers, 2),
@@ -1105,8 +1105,8 @@ export function createFirebaseTransport(): RoomTransport {
     if (uid !== myUid && state.hostUid !== myUid) {
       throw new Error('You can only change your own team.');
     }
-    if (team === 'green' && state.config.teamCount !== 3) {
-      throw new Error('Green team is only available in 3-team mode.');
+    if (team === 'red' && state.config.teamCount !== 3) {
+      throw new Error('Red team is only available in 3-team mode.');
     }
 
     const nextPlayers = { ...state.players };
@@ -1222,8 +1222,8 @@ export function createFirebaseTransport(): RoomTransport {
     if (Object.keys(state.players).length >= state.config.maxPlayers) {
       throw new Error('Room is full.');
     }
-    if (team === 'green' && state.config.teamCount !== 3) {
-      throw new Error('Green team is only available in 3-team mode.');
+    if (team === 'red' && state.config.teamCount !== 3) {
+      throw new Error('Red team is only available in 3-team mode.');
     }
 
     botCounter += 1;

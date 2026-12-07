@@ -62,7 +62,7 @@ describe('LocalBroadcastTransport', () => {
 
     expect(hostPublic?.status).toBe('lobby');
     expect(guestPublic?.seatOrder).toHaveLength(2);
-    expect(guestPublic?.players['guest-u2']?.team).toBe('red');
+    expect(guestPublic?.players['guest-u2']?.team).toBe('green');
 
     await host.updateLobbyConfig(roomCode, { maxPlayers: 2, seriesLength: 3 });
     expect(guestPublic?.config.maxPlayers).toBe(2);
@@ -164,7 +164,7 @@ describe('LocalBroadcastTransport', () => {
       },
     });
 
-    await host.addBot(roomCode, 'red', 'tactical');
+    await host.addBot(roomCode, 'green', 'tactical');
     await host.startGame(roomCode);
     expect(state?.status).toBe('playing');
 

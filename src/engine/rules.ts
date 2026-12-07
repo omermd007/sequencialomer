@@ -37,8 +37,8 @@ import {
 } from './deck';
 import { detectNewSequences } from './sequences';
 
-const TEAM_ORDER_2: readonly TeamId[] = ['blue', 'red'] as const;
-const TEAM_ORDER_3: readonly TeamId[] = ['blue', 'red', 'green'] as const;
+const TEAM_ORDER_2: readonly TeamId[] = ['blue', 'green'] as const;
+const TEAM_ORDER_3: readonly TeamId[] = ['blue', 'green', 'red'] as const;
 
 function toArray<T>(value: unknown): T[] {
   if (Array.isArray(value)) {

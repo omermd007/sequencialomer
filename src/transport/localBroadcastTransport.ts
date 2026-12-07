@@ -140,7 +140,7 @@ function requireRoom(roomCode: string): LocalStoredRoom {
 }
 
 function pickBalancedTeam(players: Record<string, PlayerSeat>, teamCount: 2 | 3): TeamId {
-  const teams: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const teams: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   const counts: Record<TeamId, number> = { blue: 0, red: 0, green: 0 };
   for (const seat of Object.values(players)) {
     counts[seat.team] = (counts[seat.team] ?? 0) + 1;
@@ -157,7 +157,7 @@ function pruneReactions(reactions: Record<string, BanterEvent>): Record<string, 
 }
 
 function hasBalancedTeams(players: Record<string, PlayerSeat>, teamCount: 2 | 3): boolean {
-  const required: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const required: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   const counts: Record<TeamId, number> = { blue: 0, red: 0, green: 0 };
   for (const seat of Object.values(players)) {
     counts[seat.team] = (counts[seat.team] ?? 0) + 1;
@@ -576,7 +576,7 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
     const nextPlayers = { ...room.publicState.players };
     if (nextTeamCount === 2) {
       for (const [uid, seat] of Object.entries(nextPlayers)) {
-        if (seat.team === 'green') {
+        if (seat.team === 'red') {
           nextPlayers[uid] = {
             ...seat,
             team: pickBalancedTeam(nextPlayers, 2),
@@ -616,8 +616,8 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
     if (uid !== myUid && room.publicState.hostUid !== myUid) {
       throw new Error('You can only change your own team.');
     }
-    if (team === 'green' && room.publicState.config.teamCount !== 3) {
-      throw new Error('Green team is only available in 3-team mode.');
+    if (team === 'red' && room.publicState.config.teamCount !== 3) {
+      throw new Error('Red team is only available in 3-team mode.');
     }
 
     const nextPlayers = { ...room.publicState.players };
@@ -723,8 +723,8 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
     if (Object.keys(room.publicState.players).length >= room.publicState.config.maxPlayers) {
       throw new Error('Room is full.');
     }
-    if (team === 'green' && room.publicState.config.teamCount !== 3) {
-      throw new Error('Green team is only available in 3-team mode.');
+    if (team === 'red' && room.publicState.config.teamCount !== 3) {
+      throw new Error('Red team is only available in 3-team mode.');
     }
 
     botCounter += 1;

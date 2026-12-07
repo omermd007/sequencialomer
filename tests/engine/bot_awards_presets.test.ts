@@ -42,7 +42,7 @@ describe('AI bot, match awards, replay frames, and solo presets', () => {
 
     // Blocks opponent 4-in-a-row threat with One-Eyed Jack or wild placement when opponent threatens win
     const presetBlock = await buildSoloPreset('near-sequence', 2);
-    presetBlock.publicState.scores.red = 1; // Red threatens immediate win at (1,7)
+    presetBlock.publicState.scores.green = 1; // Green threatens immediate win at (1,7)
     // Remove Blue's own immediate sequence card so Blue focuses on defense!
     const defensiveHand = presetBlock.handsByUid[botUid].filter((c) => c.code !== '9D');
     const blockAction = chooseBotAction(

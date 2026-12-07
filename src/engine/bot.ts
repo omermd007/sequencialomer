@@ -27,7 +27,7 @@ type CandidateMove = {
 };
 
 function getOpponentTeams(team: TeamId, teamCount: 2 | 3): TeamId[] {
-  const all: TeamId[] = teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red'];
+  const all: TeamId[] = teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green'];
   return all.filter((t) => t !== team);
 }
 

@@ -99,7 +99,7 @@ export function TableHud({
   const isMyTurn = state.status === 'playing' && !isSpectator && myUid !== null && activeUid === myUid;
 
   const activeTeams: TeamId[] = useMemo(
-    () => (state.config.teamCount === 3 ? ['blue', 'red', 'green'] : ['blue', 'red']),
+    () => (state.config.teamCount === 3 ? ['blue', 'green', 'red'] : ['blue', 'green']),
     [state.config.teamCount],
   );
 

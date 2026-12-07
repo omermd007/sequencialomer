@@ -131,11 +131,11 @@ describe('rules engine, normalization, dealing, Jacks, dead cards, and zero-trus
     const players2v2 = {
       b1: makeSeat('b1', 'blue', 0),
       b2: makeSeat('b2', 'blue', 1),
-      r1: makeSeat('r1', 'red', 0),
-      r2: makeSeat('r2', 'red', 1),
+      g1: makeSeat('g1', 'green', 0),
+      g2: makeSeat('g2', 'green', 1),
     };
-    expect(buildAlternatingSeatOrder(players2v2, 2, 0)).toEqual(['b1', 'r1', 'b2', 'r2']);
-    expect(buildAlternatingSeatOrder(players2v2, 2, 1)).toEqual(['r1', 'b2', 'r2', 'b1']);
+    expect(buildAlternatingSeatOrder(players2v2, 2, 0)).toEqual(['b1', 'g1', 'b2', 'g2']);
+    expect(buildAlternatingSeatOrder(players2v2, 2, 1)).toEqual(['g1', 'b2', 'g2', 'b1']);
 
     const players3v2 = {
       b1: makeSeat('b1', 'blue', 0),
@@ -147,25 +147,25 @@ describe('rules engine, normalization, dealing, Jacks, dead cards, and zero-trus
     };
     expect(buildAlternatingSeatOrder(players3v2, 3, 0)).toEqual([
       'b1',
-      'r1',
       'g1',
+      'r1',
       'b2',
-      'r2',
       'g2',
+      'r2',
     ]);
   });
 
   it('dealNewMatch deals exact hands, builds valid SHA-256 commits, and accounts for all 104 cards', async () => {
     const lobby = makeLobbyState({
       b1: makeSeat('b1', 'blue', 0),
-      r1: makeSeat('r1', 'red', 0),
+      g1: makeSeat('g1', 'green', 0),
       b2: makeSeat('b2', 'blue', 1),
-      r2: makeSeat('r2', 'red', 1),
+      g2: makeSeat('g2', 'green', 1),
     }, { maxPlayers: 4 });
 
     const { publicState, secret, handsByUid } = await dealNewMatch(lobby);
     expect(publicState.status).toBe('playing');
-    expect(publicState.seatOrder).toEqual(['b1', 'r1', 'b2', 'r2']);
+    expect(publicState.seatOrder).toEqual(['b1', 'g1', 'b2', 'g2']);
     expect(publicState.drawPileCount).toBe(104 - 4 * 6);
     expect(secret.drawPile).toHaveLength(80);
 
