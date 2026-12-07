@@ -210,14 +210,14 @@
     0 0 16px rgba(255, 30, 107, 0.78);
 }
 
-/* Placed Chip positioned lower-center so HUGE top rank & suit remain 100% readable! */
+/* Placed Chip: bold & centered in card body while keeping top rank & suit 100% visible */
 .board-chip-wrap {
   position: absolute;
   left: 50%;
-  bottom: 4%;
-  width: 78%;
+  top: 60%;
+  width: 88%;
   aspect-ratio: 1 / 1;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: var(--z-chips, 5);
   display: flex;

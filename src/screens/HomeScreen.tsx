@@ -168,9 +168,14 @@ export function HomeScreen({
       <div className="home-shell">
         <header className="home-header">
           <div className="brand-crest">
-            <div className="crest-emblem" aria-hidden="true">
-              <span className="crest-diamond" />
-              <span className="crest-crown">♛</span>
+            <div className="crest-emblem">
+              <img
+                src="./icons/icon-192.png"
+                alt="SEQUENCE App Icon"
+                className="crest-app-icon"
+                width={58}
+                height={58}
+              />
             </div>
             <div>
               <span className="eyebrow-tag">Royal Tabletop Edition</span>

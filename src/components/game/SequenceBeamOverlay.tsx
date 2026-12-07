@@ -38,9 +38,10 @@ function orderSequenceCells(cells: readonly Coord[]): Coord[] {
 }
 
 function cellCenterSvg(coord: Coord): { x: number; y: number } {
+  const yOffset = isCornerCoord(coord) ? 0.5 : 0.6;
   return {
     x: (coord.col + 0.5) * 10,
-    y: (coord.row + 0.5) * 10,
+    y: (coord.row + yOffset) * 10,
   };
 }
 
@@ -322,19 +323,20 @@ export function SequenceBeamOverlay({
                 strokeLinecap="round"
                 className="seq-beam-line seq-beam-line--core"
               />
-              {/* Precision node anchors at all 5 centers */}
+              {/* Precision node anchors at all 5 coin centers (aspect-compensated for tall cards) */}
               {ordered.map((coord, idx) => {
                 const pt = cellCenterSvg(coord);
                 return (
-                  <circle
+                  <ellipse
                     key={`${seq.id}_node_${idx}`}
                     cx={pt.x}
                     cy={pt.y}
-                    r={0.95}
+                    rx={1.08}
+                    ry={0.76}
                     fill="#fff7d6"
                     stroke={teamMeta.hex}
-                    strokeWidth={0.35}
-                    opacity={0.9}
+                    strokeWidth={0.32}
+                    opacity={0.92}
                   />
                 );
               })}
@@ -366,7 +368,7 @@ export function SequenceBeamOverlay({
       {!replayMode &&
         freshCells.map((cell) => {
           const leftPct = (cell.coord.col + 0.5) * 10;
-          const topPct = (cell.coord.row + 0.5) * 10;
+          const topPct = (cell.coord.row + (isCornerCoord(cell.coord) ? 0.5 : 0.6)) * 10;
           return (
             <span
               key={cell.key}
