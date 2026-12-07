@@ -1,4 +1,12 @@
-import type { AvatarId, LifetimeStats, PlayerProfile, ThemeId } from '../types';
+import type {
+  AvatarId,
+  BoardStyleId,
+  CardStyleId,
+  ChipStyleId,
+  LifetimeStats,
+  PlayerProfile,
+  ThemeId,
+} from '../types';
 
 const STORAGE_KEY = 'sequence_pwa_profile_v1';
 
@@ -21,10 +29,37 @@ const VALID_AVATARS: ReadonlySet<AvatarId> = new Set<AvatarId>([
   'detective',
 ]);
 
-const VALID_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>(['emerald', 'obsidian', 'walnut']);
+const VALID_THEMES: ReadonlySet<ThemeId> = new Set<ThemeId>([
+  'emerald',
+  'sapphire',
+  'obsidian',
+  'walnut',
+]);
+
+const VALID_BOARD_STYLES: ReadonlySet<BoardStyleId> = new Set<BoardStyleId>([
+  'classic-brass',
+  'mahogany',
+  'marble',
+  'obsidian-steel',
+]);
+
+const VALID_CARD_STYLES: ReadonlySet<CardStyleId> = new Set<CardStyleId>([
+  'royal-ivory',
+  'noir-gold',
+  'parchment',
+  'tournament',
+]);
+
+const VALID_CHIP_STYLES: ReadonlySet<ChipStyleId> = new Set<ChipStyleId>([
+  'casino-clay',
+  'royal-crown',
+  'gem-jewel',
+  'minimal-ring',
+]);
 
 const THEME_META_COLORS: Record<ThemeId, string> = {
   emerald: '#07281b',
+  sapphire: '#0a1c3a',
   obsidian: '#0c1119',
   walnut: '#24140c',
 };
@@ -43,6 +78,9 @@ export const DEFAULT_PROFILE: PlayerProfile = {
   name: 'Player',
   avatar: 'fox',
   theme: 'emerald',
+  boardStyle: 'classic-brass',
+  cardStyle: 'royal-ivory',
+  chipStyle: 'casino-clay',
   stats: { ...DEFAULT_STATS },
 };
 
@@ -85,6 +123,21 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
       ? (obj.theme as ThemeId)
       : DEFAULT_PROFILE.theme;
 
+  const boardStyle =
+    typeof obj.boardStyle === 'string' && VALID_BOARD_STYLES.has(obj.boardStyle as BoardStyleId)
+      ? (obj.boardStyle as BoardStyleId)
+      : DEFAULT_PROFILE.boardStyle;
+
+  const cardStyle =
+    typeof obj.cardStyle === 'string' && VALID_CARD_STYLES.has(obj.cardStyle as CardStyleId)
+      ? (obj.cardStyle as CardStyleId)
+      : DEFAULT_PROFILE.cardStyle;
+
+  const chipStyle =
+    typeof obj.chipStyle === 'string' && VALID_CHIP_STYLES.has(obj.chipStyle as ChipStyleId)
+      ? (obj.chipStyle as ChipStyleId)
+      : DEFAULT_PROFILE.chipStyle;
+
   const rawStats =
     obj.stats && typeof obj.stats === 'object' ? (obj.stats as Record<string, unknown>) : {};
 
@@ -95,6 +148,9 @@ function sanitizeProfile(raw: unknown): PlayerProfile {
     name,
     avatar,
     theme,
+    boardStyle,
+    cardStyle,
+    chipStyle,
     stats: {
       gamesPlayed: sanitizeCount(rawStats.gamesPlayed),
       wins: sanitizeCount(rawStats.wins),
@@ -130,19 +186,22 @@ export function saveProfile(profile: PlayerProfile): PlayerProfile {
   return clean;
 }
 
-export function updateProfileStore(
-  patch: Partial<Pick<PlayerProfile, 'name' | 'avatar' | 'theme'>>,
-): PlayerProfile {
+export type ProfileUpdatePatch = Partial<
+  Pick<PlayerProfile, 'name' | 'avatar' | 'theme' | 'boardStyle' | 'cardStyle' | 'chipStyle'>
+>;
+
+export function updateProfileStore(patch: ProfileUpdatePatch): PlayerProfile {
   const current = loadProfile();
   const next: PlayerProfile = {
     ...current,
     name: patch.name !== undefined ? patch.name : current.name,
     avatar: patch.avatar !== undefined ? patch.avatar : current.avatar,
     theme: patch.theme !== undefined ? patch.theme : current.theme,
+    boardStyle: patch.boardStyle !== undefined ? patch.boardStyle : current.boardStyle,
+    cardStyle: patch.cardStyle !== undefined ? patch.cardStyle : current.cardStyle,
+    chipStyle: patch.chipStyle !== undefined ? patch.chipStyle : current.chipStyle,
   };
-  if (patch.theme) {
-    applyTheme(patch.theme);
-  }
+  applyCustomization(next);
   return saveProfile(next);
 }
 
@@ -154,6 +213,23 @@ export function applyTheme(theme: ThemeId): void {
     if (themeMeta) {
       themeMeta.setAttribute('content', THEME_META_COLORS[safeTheme]);
     }
+  }
+}
+
+export function applyCustomization(
+  profile: Pick<PlayerProfile, 'theme' | 'boardStyle' | 'cardStyle' | 'chipStyle'>,
+): void {
+  applyTheme(profile.theme);
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.boardStyle = VALID_BOARD_STYLES.has(profile.boardStyle)
+      ? profile.boardStyle
+      : 'classic-brass';
+    document.documentElement.dataset.cardStyle = VALID_CARD_STYLES.has(profile.cardStyle)
+      ? profile.cardStyle
+      : 'royal-ivory';
+    document.documentElement.dataset.chipStyle = VALID_CHIP_STYLES.has(profile.chipStyle)
+      ? profile.chipStyle
+      : 'casino-clay';
   }
 }
 

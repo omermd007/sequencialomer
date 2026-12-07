@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
-import type { CardCode, Rank, Suit } from '../types';
+import { useCustomization } from '../storage/CustomizationContext';
+import type { CardCode, CardStyleId, Rank, Suit } from '../types';
 
 export interface PlayingCardSvgProps {
   code: CardCode;
@@ -7,6 +8,7 @@ export interface PlayingCardSvgProps {
   selected?: boolean;
   isDead?: boolean;
   isHighlighted?: boolean;
+  cardStyle?: CardStyleId;
   className?: string;
 }
 
@@ -446,17 +448,158 @@ function OneEyedJackPortrait({ suit, isRed }: { suit: Suit; isRed: boolean }) {
   );
 }
 
+const CARD_THEME_TOKENS: Record<
+  CardStyleId,
+  {
+    bgStart: string;
+    bgEnd: string;
+    highlightStart: string;
+    highlightEnd: string;
+    border: string;
+    innerBorder: string;
+    redInk: string;
+    blackInk: string;
+    rankFont: string;
+    aceRingFillRed: string;
+    aceRingFillBlack: string;
+    aceRingStroke: string;
+    isMinimalCourt: boolean;
+    isOrnateFrame: boolean;
+  }
+> = {
+  'royal-ivory': {
+    bgStart: '#ffffff',
+    bgEnd: '#f7f1e3',
+    highlightStart: '#e4fdff',
+    highlightEnd: '#c6f8ff',
+    border: '#bfb39b',
+    innerBorder: 'rgba(180, 152, 92, 0.28)',
+    redInk: CRIMSON_INK,
+    blackInk: DEEP_INK,
+    rankFont: 'var(--font-sans)',
+    aceRingFillRed: 'rgba(212, 25, 42, 0.08)',
+    aceRingFillBlack: 'rgba(17, 22, 34, 0.07)',
+    aceRingStroke: '#d8b35e',
+    isMinimalCourt: false,
+    isOrnateFrame: false,
+  },
+  'noir-gold': {
+    bgStart: '#232936',
+    bgEnd: '#12161f',
+    highlightStart: '#123e4a',
+    highlightEnd: '#0b2a36',
+    border: '#d8b35e',
+    innerBorder: 'rgba(242, 217, 145, 0.34)',
+    redInk: '#ff5274',
+    blackInk: '#f5d680',
+    rankFont: 'var(--font-display)',
+    aceRingFillRed: 'rgba(255, 82, 116, 0.16)',
+    aceRingFillBlack: 'rgba(245, 214, 128, 0.14)',
+    aceRingStroke: '#f5d680',
+    isMinimalCourt: false,
+    isOrnateFrame: true,
+  },
+  parchment: {
+    bgStart: '#f8edd4',
+    bgEnd: '#e6cfa3',
+    highlightStart: '#e5f9f6',
+    highlightEnd: '#c4efe9',
+    border: '#a68246',
+    innerBorder: 'rgba(130, 88, 32, 0.42)',
+    redInk: '#9e1924',
+    blackInk: '#24180d',
+    rankFont: 'var(--font-display)',
+    aceRingFillRed: 'rgba(158, 25, 36, 0.1)',
+    aceRingFillBlack: 'rgba(36, 24, 13, 0.08)',
+    aceRingStroke: '#a68246',
+    isMinimalCourt: false,
+    isOrnateFrame: true,
+  },
+  tournament: {
+    bgStart: '#ffffff',
+    bgEnd: '#ffffff',
+    highlightStart: '#e6fdff',
+    highlightEnd: '#cefaff',
+    border: '#cbd5e1',
+    innerBorder: 'rgba(148, 163, 184, 0.22)',
+    redInk: '#e11d48',
+    blackInk: '#0f172a',
+    rankFont: 'var(--font-sans)',
+    aceRingFillRed: 'rgba(225, 29, 72, 0.06)',
+    aceRingFillBlack: 'rgba(15, 23, 42, 0.06)',
+    aceRingStroke: '#94a3b8',
+    isMinimalCourt: true,
+    isOrnateFrame: false,
+  },
+};
+
+function MinimalCourtBadge({
+  rank,
+  suit,
+  ink,
+  cx,
+  cy,
+  scale = 1,
+}: {
+  rank: Rank;
+  suit: Suit;
+  ink: string;
+  cx: number;
+  cy: number;
+  scale?: number;
+}) {
+  return (
+    <g transform={`translate(${cx}, ${cy}) scale(${scale})`}>
+      <rect
+        x="-23"
+        y="-24"
+        width="46"
+        height="48"
+        rx="10"
+        fill="rgba(15, 23, 42, 0.04)"
+        stroke={ink}
+        strokeOpacity="0.28"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M-12 -8 L-14 -19 L-6 -13 L0 -21 L6 -13 L14 -19 L12 -8 Z"
+        fill="#eab308"
+        stroke="#854d0e"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+      <SuitGlyph suit={suit} cx={0} cy={8} size={26} color={ink} />
+      <text
+        x="0"
+        y="-10.5"
+        textAnchor="middle"
+        fontFamily="var(--font-sans)"
+        fontWeight="900"
+        fontSize="8.5"
+        fill="#422006"
+      >
+        {rank}
+      </text>
+    </g>
+  );
+}
+
 export function PlayingCardSvg({
   code,
   variant,
   selected = false,
   isDead = false,
   isHighlighted = false,
+  cardStyle: cardStyleProp,
   className,
 }: PlayingCardSvgProps): React.JSX.Element {
+  const { cardStyle: contextCardStyle } = useCustomization();
+  const activeStyle: CardStyleId = cardStyleProp ?? contextCardStyle;
+  const theme = CARD_THEME_TOKENS[activeStyle];
+
   const uid = useId().replace(/:/g, '');
   const { rank, suit, isRed } = parseCardCode(code);
-  const ink = isRed ? CRIMSON_INK : DEEP_INK;
+  const ink = isRed ? theme.redInk : theme.blackInk;
   const isTen = rank === '10';
   const isTwoEyedJack = code === 'JD' || code === 'JC';
   const isOneEyedJack = code === 'JH' || code === 'JS';
@@ -472,12 +615,12 @@ export function PlayingCardSvg({
       >
         <defs>
           <linearGradient id={faceBgId} x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor={isHighlighted ? '#e0fcff' : '#ffffff'} />
-            <stop offset="100%" stopColor={isHighlighted ? '#baf7ff' : '#f7f1e3'} />
+            <stop offset="0%" stopColor={isHighlighted ? theme.highlightStart : theme.bgStart} />
+            <stop offset="100%" stopColor={isHighlighted ? theme.highlightEnd : theme.bgEnd} />
           </linearGradient>
         </defs>
 
-        {/* Crisp white/ivory portrait board card */}
+        {/* Portrait board card body */}
         <rect
           x="1"
           y="1"
@@ -485,15 +628,28 @@ export function PlayingCardSvg({
           height="108"
           rx="6"
           fill={`url(#${faceBgId})`}
-          stroke={isHighlighted ? '#00e5ff' : '#bfb39b'}
-          strokeWidth={isHighlighted ? '3.5' : '1.4'}
+          stroke={isHighlighted ? '#00e5ff' : theme.border}
+          strokeWidth={isHighlighted ? '3.2' : '1.4'}
         />
+
+        {theme.isOrnateFrame && (
+          <rect
+            x="4"
+            y="4"
+            width="72"
+            height="102"
+            rx="4"
+            fill="none"
+            stroke={theme.innerBorder}
+            strokeWidth="1"
+          />
+        )}
 
         {/* LARGE ultra-legible top-left Rank */}
         <text
           x={isTen ? '5' : '7'}
           y="33"
-          fontFamily="var(--font-sans)"
+          fontFamily={theme.rankFont}
           fontWeight="900"
           fontSize={isTen ? '28' : '34'}
           letterSpacing={isTen ? '-0.08em' : '-0.02em'}
@@ -505,25 +661,33 @@ export function PlayingCardSvg({
         {/* Crisp large top-right Suit pip (always visible above center chips) */}
         <SuitGlyph suit={suit} cx={62} cy={22} size={23} color={ink} />
 
-        {/* Lower Artwork: Royal Face Portraits on Q/K, Bold Vibrant Suit on Numbers & Aces */}
+        {/* Lower Artwork: Royal Face Portraits (or Minimal Crown in Tournament), Bold Suit on Numbers & Aces */}
         {rank === 'K' ? (
-          <KingPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+          theme.isMinimalCourt ? (
+            <MinimalCourtBadge rank="K" suit={suit} ink={ink} cx={40} cy={74} scale={1.06} />
+          ) : (
+            <KingPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+          )
         ) : rank === 'Q' ? (
-          <QueenPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+          theme.isMinimalCourt ? (
+            <MinimalCourtBadge rank="Q" suit={suit} ink={ink} cx={40} cy={74} scale={1.06} />
+          ) : (
+            <QueenPortrait suit={suit} isRed={isRed} tx={40} ty={74} scale={0.94} />
+          )
         ) : rank === 'A' ? (
           <g>
             <circle
               cx="40"
               cy="73"
               r="26"
-              fill={isRed ? 'rgba(212, 25, 42, 0.08)' : 'rgba(17, 22, 34, 0.07)'}
-              stroke="#d8b35e"
+              fill={isRed ? theme.aceRingFillRed : theme.aceRingFillBlack}
+              stroke={theme.aceRingStroke}
               strokeWidth="1.6"
             />
             <SuitGlyph suit={suit} cx={40} cy={73} size={42} color={ink} opacity={0.95} />
           </g>
         ) : (
-          <SuitGlyph suit={suit} cx={40} cy={73} size={44} color={ink} opacity={0.9} />
+          <SuitGlyph suit={suit} cx={40} cy={73} size={44} color={ink} opacity={0.92} />
         )}
       </svg>
     );
@@ -532,23 +696,19 @@ export function PlayingCardSvg({
   // HAND VARIANT (large crisp 100x140 playing card)
   const handBgId = `hc-bg-${uid}`;
   const borderStroke = selected
-    ? '#00f0ff'
+    ? '#00e5ff'
     : isTwoEyedJack
       ? '#00c7d9'
       : isOneEyedJack
         ? '#ff2a6d'
-        : '#c9bd9f';
+        : theme.border;
 
   return (
-    <svg
-      viewBox="0 0 100 140"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 100 140" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={handBgId} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#f5eedf" />
+          <stop offset="0%" stopColor={theme.bgStart} />
+          <stop offset="100%" stopColor={theme.bgEnd} />
         </linearGradient>
       </defs>
 
@@ -561,7 +721,7 @@ export function PlayingCardSvg({
         rx="10"
         fill={`url(#${handBgId})`}
         stroke={borderStroke}
-        strokeWidth={selected ? '3.5' : isTwoEyedJack || isOneEyedJack ? '2.4' : '1.6'}
+        strokeWidth={selected ? '3.4' : isTwoEyedJack || isOneEyedJack ? '2.4' : '1.6'}
       />
 
       {/* Inner hairline */}
@@ -572,15 +732,15 @@ export function PlayingCardSvg({
         height="129"
         rx="7"
         fill="none"
-        stroke="rgba(180, 152, 92, 0.28)"
-        strokeWidth="0.9"
+        stroke={theme.innerBorder}
+        strokeWidth={theme.isOrnateFrame ? '1.3' : '0.9'}
       />
 
       {/* BIG Top-Left Rank & Suit */}
       <text
         x={isTen ? '9' : '11'}
         y="31"
-        fontFamily="var(--font-sans)"
+        fontFamily={theme.rankFont}
         fontWeight="900"
         fontSize={isTen ? '24' : '28'}
         letterSpacing={isTen ? '-0.08em' : '-0.02em'}
@@ -590,13 +750,13 @@ export function PlayingCardSvg({
       </text>
       <SuitGlyph suit={suit} cx={isTen ? 22 : 19} cy={47} size={17} color={ink} />
 
-      {/* Bottom-Right Mirrored Corner Index (omit on Jacks so WILD/REMOVE ribbon shines cleanly) */}
+      {/* Bottom-Right Mirrored Corner Index */}
       {!isTwoEyedJack && !isOneEyedJack && (
         <g transform="rotate(180 50 70)">
           <text
             x={isTen ? '9' : '11'}
             y="31"
-            fontFamily="var(--font-sans)"
+            fontFamily={theme.rankFont}
             fontWeight="900"
             fontSize={isTen ? '24' : '28'}
             letterSpacing={isTen ? '-0.08em' : '-0.02em'}
@@ -615,24 +775,31 @@ export function PlayingCardSvg({
         ) : isOneEyedJack ? (
           <OneEyedJackPortrait suit={suit} isRed={isRed} />
         ) : rank === 'K' ? (
-          <KingPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={1.12} />
+          theme.isMinimalCourt ? (
+            <MinimalCourtBadge rank="K" suit={suit} ink={ink} cx={50} cy={70} scale={1.2} />
+          ) : (
+            <KingPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={0.94} />
+          )
         ) : rank === 'Q' ? (
-          <QueenPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={1.12} />
+          theme.isMinimalCourt ? (
+            <MinimalCourtBadge rank="Q" suit={suit} ink={ink} cx={50} cy={70} scale={1.2} />
+          ) : (
+            <QueenPortrait suit={suit} isRed={isRed} tx={50} ty={70} scale={0.94} />
+          )
         ) : rank === 'A' ? (
           <g>
             <circle
               cx="50"
               cy="70"
               r="28"
-              fill={isRed ? 'rgba(212, 25, 42, 0.08)' : 'rgba(17, 22, 34, 0.07)'}
-              stroke="#d8b35e"
+              fill={isRed ? theme.aceRingFillRed : theme.aceRingFillBlack}
+              stroke={theme.aceRingStroke}
               strokeWidth="1.8"
             />
             <SuitGlyph suit={suit} cx={50} cy={70} size={44} color={ink} />
           </g>
         ) : (
           <g>
-            {/* Large, bold, ultra-readable central rank + suit emblem for mobile hand clarity */}
             <SuitGlyph suit={suit} cx={50} cy={72} size={50} color={ink} opacity={0.94} />
           </g>
         )}

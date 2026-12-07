@@ -185,3 +185,85 @@
   --team-red: #d62839;
   --team-green: #16a364;
 }
+
+[data-theme='sapphire'] {
+  --table-bg-base: #061024;
+  --table-bg-mid: #0a1b3a;
+  --table-bg-light: #0f2752;
+  --table-felt-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 0h12v1H0zm0 6h12v1H0z' fill='%23ffffff' fill-opacity='0.022'/%3E%3Cpath d='M0 0h1v12H0zm6 0h1v12H6z' fill='%23000000' fill-opacity='0.055'/%3E%3C/svg%3E");
+  --table-surface-bg:
+    radial-gradient(ellipse 82% 76% at 50% 42%, rgba(28, 68, 134, 0.44) 0%, rgba(13, 34, 68, 0.54) 50%, rgba(6, 16, 36, 0.96) 100%),
+    var(--table-felt-texture),
+    linear-gradient(160deg, #0f2752 0%, #0a1b3a 52%, #061024 100%);
+
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(22, 56, 114, 0.62) 0%, rgba(10, 28, 58, 0.94) 74%, #061329 100%),
+    var(--table-felt-texture);
+  --felt-cell-gap: rgba(4, 11, 24, 0.72);
+
+  --accent-gold: #e2c275;
+  --accent-gold-bright: #fae3a8;
+  --accent-gold-muted: #987f42;
+  --accent-gold-glow: rgba(226, 194, 117, 0.45);
+  --bezel-gradient: linear-gradient(145deg, #0d1930 0%, #243b66 24%, #cfa958 50%, #20365e 76%, #0a1426 100%);
+  --bezel-inner-line: rgba(250, 227, 168, 0.35);
+  --bezel-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(226, 194, 117, 0.36),
+    inset 0 1px 1px rgba(255, 244, 214, 0.25);
+
+  --card-face: #fbfaf6;
+  --card-face-alt: #f0eee6;
+  --card-border: #ccd3e0;
+  --card-inner-border: rgba(58, 82, 124, 0.22);
+  --card-shadow: 0 2px 6px rgba(2, 8, 22, 0.44);
+
+  --panel-bg: rgba(8, 21, 44, 0.86);
+  --panel-bg-elevated: rgba(12, 30, 62, 0.95);
+  --panel-border: rgba(226, 194, 117, 0.28);
+  --panel-border-strong: rgba(226, 194, 117, 0.52);
+
+  --text-primary: #f6f8fc;
+  --text-secondary: #c5d2e8;
+  --text-muted: #8499bd;
+  --text-on-accent: #141207;
+
+  --button-primary-bg: linear-gradient(180deg, #f3d997 0%, #e2c275 52%, #b99442 100%);
+  --button-primary-hover: linear-gradient(180deg, #fae4ac 0%, #eaca7e 52%, #c6a14d 100%);
+  --button-primary-text: #151208;
+  --button-secondary-bg: rgba(18, 43, 84, 0.76);
+  --button-secondary-hover: rgba(26, 58, 110, 0.92);
+  --button-secondary-border: rgba(226, 194, 117, 0.34);
+
+  --team-blue: #1e62d0;
+  --team-red: #d62839;
+  --team-green: #16a364;
+}
+
+/* ==========================================================================
+   Independent Board Frame & Bed Styles (data-board-style)
+   ========================================================================== */
+[data-board-style='mahogany'] {
+  --bezel-gradient: linear-gradient(145deg, #2b1109 0%, #6d311c 24%, #a85432 48%, #542313 76%, #210c06 100%);
+  --bezel-inner-line: rgba(244, 198, 145, 0.42);
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(62, 32, 18, 0.75) 0%, rgba(30, 14, 8, 0.96) 76%, #140804 100%),
+    var(--table-felt-texture);
+}
+
+[data-board-style='marble'] {
+  --bezel-gradient: linear-gradient(145deg, #d7cbb3 0%, #f5efe0 26%, #d8b35e 50%, #ede4ce 76%, #bda983 100%);
+  --bezel-inner-line: rgba(183, 145, 68, 0.55);
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(28, 86, 62, 0.65) 0%, rgba(14, 48, 34, 0.94) 76%, #0b2c1e 100%),
+    var(--table-felt-texture);
+}
+
+[data-board-style='obsidian-steel'] {
+  --bezel-gradient: linear-gradient(145deg, #0b0e14 0%, #2a3240 24%, #94a3b8 50%, #1e2430 76%, #090b10 100%);
+  --bezel-inner-line: rgba(226, 232, 240, 0.36);
+  --felt-bg:
+    radial-gradient(circle at 50% 46%, rgba(24, 30, 42, 0.85) 0%, rgba(11, 14, 21, 0.97) 76%, #06080d 100%),
+    var(--table-felt-texture);
+}
+

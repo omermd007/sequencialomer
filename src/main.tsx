@@ -2,10 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/index.css';
 import { App } from './App';
-import { applyTheme, loadProfile } from './storage/profileStore';
+import { applyCustomization, loadProfile } from './storage/profileStore';
 
 const initialProfile = loadProfile();
-applyTheme(initialProfile.theme);
+applyCustomization(initialProfile);
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

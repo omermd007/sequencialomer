@@ -1016,8 +1016,32 @@
 
 .drawer-theme-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+
+.drawer-style-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.drawer-style-pill {
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 0, 0, 0.26);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.drawer-style-pill.is-active {
+  border-color: var(--accent-gold-bright);
+  background: rgba(216, 179, 94, 0.18);
+  color: var(--accent-gold-bright);
 }
 
 .drawer-theme-btn {

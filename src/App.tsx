@@ -7,12 +7,14 @@ import { GameScreen } from './screens/GameScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { SoloTestScreen } from './screens/SoloTestScreen';
+import { CustomizationProvider } from './storage/CustomizationContext';
 import {
-  applyTheme,
+  applyCustomization,
   loadProfile,
   resetLifetimeStats,
   subscribeProfile,
   updateProfileStore,
+  type ProfileUpdatePatch,
 } from './storage/profileStore';
 import { createLocalBroadcastTransport, getDefaultTransport } from './transport';
 import type {
@@ -322,8 +324,8 @@ export function App() {
   const localTransport = useMemo(() => createLocalBroadcastTransport(), []);
 
   useEffect(() => {
-    applyTheme(profile.theme);
-  }, [profile.theme]);
+    applyCustomization(profile);
+  }, [profile]);
 
   useEffect(() => {
     return subscribeProfile(() => {
@@ -331,12 +333,18 @@ export function App() {
     });
   }, []);
 
-  const handleUpdateProfile = useCallback(
-    (patch: Partial<Pick<PlayerProfile, 'name' | 'avatar' | 'theme'>>) => {
-      const updated = updateProfileStore(patch);
-      setProfile(updated);
-    },
-    [],
+  const handleUpdateProfile = useCallback((patch: ProfileUpdatePatch) => {
+    const updated = updateProfileStore(patch);
+    setProfile(updated);
+  }, []);
+
+  const customizationValue = useMemo(
+    () => ({
+      boardStyle: profile.boardStyle,
+      cardStyle: profile.cardStyle,
+      chipStyle: profile.chipStyle,
+    }),
+    [profile.boardStyle, profile.cardStyle, profile.chipStyle],
   );
 
   const handleResetStats = useCallback(() => {
@@ -402,14 +410,13 @@ export function App() {
     [localTransport, markRoomTransport],
   );
 
+  let content: React.JSX.Element;
   if (route.page === 'solo') {
-    return <SoloTestScreen profile={profile} onUpdateProfile={handleUpdateProfile} />;
-  }
-
-  if (route.page === 'room') {
+    content = <SoloTestScreen profile={profile} onUpdateProfile={handleUpdateProfile} />;
+  } else if (route.page === 'room') {
     const kind = roomModes[route.roomCode] ?? readRoomTransportKind(route.roomCode);
     const activeTransport = kind === 'local' ? localTransport : defaultTransport;
-    return (
+    content = (
       <RoomRoute
         roomCode={route.roomCode}
         transport={activeTransport}
@@ -417,18 +424,20 @@ export function App() {
         onUpdateProfile={handleUpdateProfile}
       />
     );
+  } else {
+    content = (
+      <HomeScreen
+        profile={profile}
+        onUpdateProfile={handleUpdateProfile}
+        onResetStats={handleResetStats}
+        onCreateRoom={handleCreateRoom}
+        onJoinRoom={handleJoinRoom}
+        onQuickBotMatch={handleQuickBotMatch}
+      />
+    );
   }
 
-  return (
-    <HomeScreen
-      profile={profile}
-      onUpdateProfile={handleUpdateProfile}
-      onResetStats={handleResetStats}
-      onCreateRoom={handleCreateRoom}
-      onJoinRoom={handleJoinRoom}
-      onQuickBotMatch={handleQuickBotMatch}
-    />
-  );
+  return <CustomizationProvider value={customizationValue}>{content}</CustomizationProvider>;
 }
 
 export default App;

@@ -27,7 +27,13 @@ export type JackKind = 'two-eyed' | 'one-eyed' | null;
 
 export type TeamId = 'blue' | 'red' | 'green';
 
-export type ThemeId = 'emerald' | 'obsidian' | 'walnut';
+export type ThemeId = 'emerald' | 'obsidian' | 'walnut' | 'sapphire';
+
+export type BoardStyleId = 'classic-brass' | 'mahogany' | 'marble' | 'obsidian-steel';
+
+export type CardStyleId = 'royal-ivory' | 'noir-gold' | 'parchment' | 'tournament';
+
+export type ChipStyleId = 'casino-clay' | 'royal-crown' | 'gem-jewel' | 'minimal-ring';
 
 export type AvatarId =
   | 'fox'
@@ -226,5 +232,8 @@ export type PlayerProfile = {
   name: string;
   avatar: AvatarId;
   theme: ThemeId;
+  boardStyle: BoardStyleId;
+  cardStyle: CardStyleId;
+  chipStyle: ChipStyleId;
   stats: LifetimeStats;
 };

@@ -1,16 +1,25 @@
 import { useEffect, useState } from 'react';
-import { AVATAR_CATALOG, AvatarSvg, THEMES } from '../assets';
+import {
+  AVATAR_CATALOG,
+  AvatarSvg,
+  BOARD_STYLES,
+  CARD_STYLES,
+  CHIP_STYLES,
+  THEMES,
+} from '../assets';
 import { soundEngine } from '../audio';
+import { CustomizeModal } from '../components/CustomizeModal';
 import { StatsModal } from '../components/StatsModal';
 import { getSequencesToWin, getValidPlayerCounts } from '../engine';
 import { navigateTo } from '../hooks/useHashRoute';
+import type { ProfileUpdatePatch } from '../storage/profileStore';
 import { isFirebaseConfigured } from '../transport';
-import type { AvatarId, BotDifficulty, PlayerProfile, RoomConfig, ThemeId } from '../types';
+import type { AvatarId, BotDifficulty, PlayerProfile, RoomConfig } from '../types';
 import './screens.css';
 
 export type HomeScreenProps = {
   profile: PlayerProfile;
-  onUpdateProfile: (patch: Partial<Pick<PlayerProfile, 'name' | 'avatar' | 'theme'>>) => void;
+  onUpdateProfile: (patch: ProfileUpdatePatch) => void;
   onResetStats: () => void;
   onCreateRoom: (config: RoomConfig) => Promise<void>;
   onJoinRoom: (roomCode: string) => Promise<void>;
@@ -48,6 +57,7 @@ export function HomeScreen({
   const cloudConfigured = isFirebaseConfigured();
 
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
   const [nameDraft, setNameDraft] = useState(profile.name);
 
@@ -155,11 +165,10 @@ export function HomeScreen({
     setAvatarPickerOpen(false);
   };
 
-  const handleSelectTheme = (theme: ThemeId): void => {
-    soundEngine.unlock();
-    soundEngine.playCardSelect();
-    onUpdateProfile({ theme });
-  };
+  const activeThemeMeta = THEMES.find((t) => t.id === profile.theme) ?? THEMES[0];
+  const activeBoardMeta = BOARD_STYLES.find((b) => b.id === profile.boardStyle) ?? BOARD_STYLES[0];
+  const activeCardMeta = CARD_STYLES.find((c) => c.id === profile.cardStyle) ?? CARD_STYLES[0];
+  const activeChipMeta = CHIP_STYLES.find((c) => c.id === profile.chipStyle) ?? CHIP_STYLES[0];
 
   return (
     <main className="home-screen">
@@ -212,7 +221,7 @@ export function HomeScreen({
           </div>
         ) : null}
 
-        <section className="identity-strip" aria-label="Player profile and table theme">
+        <section className="identity-strip" aria-label="Player profile and table customization">
           <div className="identity-pill">
             <button
               type="button"
@@ -250,51 +259,69 @@ export function HomeScreen({
               />
             </div>
 
-            <button
-              type="button"
-              className="btn-ghost-brass stats-open-btn"
-              onClick={() => {
-                soundEngine.unlock();
-                setStatsOpen(true);
-              }}
-            >
-              <span>Stats</span>
-              {profile.stats.gamesPlayed > 0 ? (
-                <span className="mini-stat-pill">
-                  {profile.stats.wins}W · {profile.stats.gamesPlayed}G
-                </span>
-              ) : null}
-            </button>
+            <div className="identity-pill-actions">
+              <button
+                type="button"
+                className="btn-brass-featured customize-open-btn"
+                onClick={() => {
+                  soundEngine.unlock();
+                  setCustomizeOpen(true);
+                }}
+              >
+                <span aria-hidden="true">🎨</span>
+                <span>Customize</span>
+              </button>
+
+              <button
+                type="button"
+                className="btn-ghost-brass stats-open-btn"
+                onClick={() => {
+                  soundEngine.unlock();
+                  setStatsOpen(true);
+                }}
+              >
+                <span>Stats</span>
+                {profile.stats.gamesPlayed > 0 ? (
+                  <span className="mini-stat-pill">
+                    {profile.stats.wins}W · {profile.stats.gamesPlayed}G
+                  </span>
+                ) : null}
+              </button>
+            </div>
           </div>
 
-          <div className="theme-selector-row" role="radiogroup" aria-label="Tabletop theme">
-            {THEMES.map((themeItem) => {
-              const selected = profile.theme === themeItem.id;
-              return (
-                <button
-                  key={themeItem.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  className={`theme-card ${selected ? 'is-selected' : ''}`}
-                  onClick={() => handleSelectTheme(themeItem.id)}
-                >
-                  <span
-                    className="theme-swatch"
-                    style={{
-                      backgroundColor: themeItem.swatch,
-                      borderColor: themeItem.accent,
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span className="theme-card-copy">
-                    <strong>{themeItem.name}</strong>
-                    <small>{themeItem.subtitle}</small>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          {/* Clickable Tabletop Style Summary Bar (opens full Customize Studio) */}
+          <button
+            type="button"
+            className="customize-summary-strip"
+            onClick={() => {
+              soundEngine.unlock();
+              setCustomizeOpen(true);
+            }}
+            aria-label="Customize room theme, board style, playing cards, and coins"
+          >
+            <span className="customize-summary-chip">
+              <span
+                className="customize-summary-dot"
+                style={{ backgroundColor: activeThemeMeta.swatch, borderColor: activeThemeMeta.accent }}
+                aria-hidden="true"
+              />
+              <span>{activeThemeMeta.name.split(' ')[0]}</span>
+            </span>
+            <span className="customize-summary-chip">
+              <span>Board:</span>
+              <strong>{activeBoardMeta.name}</strong>
+            </span>
+            <span className="customize-summary-chip">
+              <span>Cards:</span>
+              <strong>{activeCardMeta.name}</strong>
+            </span>
+            <span className="customize-summary-chip">
+              <span>Coins:</span>
+              <strong>{activeChipMeta.name}</strong>
+            </span>
+            <span className="customize-summary-cta">Edit →</span>
+          </button>
 
           {avatarPickerOpen ? (
             <div className="avatar-picker-drawer" role="region" aria-label="16 Avatar Crests">
@@ -539,6 +566,13 @@ export function HomeScreen({
           </article>
         </section>
       </div>
+
+      <CustomizeModal
+        isOpen={customizeOpen}
+        profile={profile}
+        onUpdateProfile={onUpdateProfile}
+        onClose={() => setCustomizeOpen(false)}
+      />
 
       <StatsModal
         isOpen={statsOpen}

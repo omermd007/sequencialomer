@@ -3,10 +3,15 @@ import {
   AvatarSvg,
   BANTER_EMOJIS,
   BANTER_PHRASES,
+  BOARD_STYLES,
+  CARD_STYLES,
+  CHIP_STYLES,
   TEAM_META,
   THEMES,
 } from '../../assets';
 import { soundEngine } from '../../audio';
+import { useCustomization } from '../../storage/CustomizationContext';
+import { updateProfileStore } from '../../storage/profileStore';
 import type {
   BanterEvent,
   BanterInput,
@@ -83,6 +88,7 @@ export function TableHud({
   onLeave,
   extraDockAction,
 }: TableHudProps): React.JSX.Element {
+  const { boardStyle, cardStyle, chipStyle } = useCustomization();
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [haptics, setHaptics] = useState<boolean>(() => soundEngine.isHapticsEnabled());
@@ -584,10 +590,10 @@ export function TableHud({
               </div>
             </section>
 
-            {/* Tabletop Theme Switcher */}
+            {/* Tabletop Customization (Room, Board, Cards, Coins) */}
             <section className="drawer-section">
               <div className="drawer-section__head">
-                <span>TABLE THEME</span>
+                <span>ROOM THEME</span>
               </div>
               <div className="drawer-theme-row">
                 {THEMES.map((t) => (
@@ -603,6 +609,69 @@ export function TableHud({
                       aria-hidden="true"
                     />
                     <span>{t.name.split(' ')[0]}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="drawer-section">
+              <div className="drawer-section__head">
+                <span>BOARD FRAME</span>
+              </div>
+              <div className="drawer-style-pills">
+                {BOARD_STYLES.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    className={`drawer-style-pill${boardStyle === b.id ? ' is-active' : ''}`}
+                    onClick={() => {
+                      soundEngine.playCardSelect();
+                      updateProfileStore({ boardStyle: b.id });
+                    }}
+                  >
+                    {b.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="drawer-section">
+              <div className="drawer-section__head">
+                <span>PLAYING CARDS</span>
+              </div>
+              <div className="drawer-style-pills">
+                {CARD_STYLES.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`drawer-style-pill${cardStyle === c.id ? ' is-active' : ''}`}
+                    onClick={() => {
+                      soundEngine.playCardSnap();
+                      updateProfileStore({ cardStyle: c.id });
+                    }}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="drawer-section">
+              <div className="drawer-section__head">
+                <span>COINS</span>
+              </div>
+              <div className="drawer-style-pills">
+                {CHIP_STYLES.map((ch) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    className={`drawer-style-pill${chipStyle === ch.id ? ' is-active' : ''}`}
+                    onClick={() => {
+                      soundEngine.playChipClack();
+                      updateProfileStore({ chipStyle: ch.id });
+                    }}
+                  >
+                    {ch.name}
                   </button>
                 ))}
               </div>

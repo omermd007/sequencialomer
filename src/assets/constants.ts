@@ -1,4 +1,11 @@
-import type { AvatarId, TeamId, ThemeId } from '../types';
+import type {
+  AvatarId,
+  BoardStyleId,
+  CardStyleId,
+  ChipStyleId,
+  TeamId,
+  ThemeId,
+} from '../types';
 
 export interface AvatarCatalogEntry {
   readonly id: AvatarId;
@@ -42,18 +49,122 @@ export const THEMES: readonly ThemeMeta[] = [
     accent: '#d8b35e',
   },
   {
+    id: 'sapphire',
+    name: 'Royal Sapphire',
+    subtitle: 'Deep navy club felt & antique gold',
+    swatch: '#0d2244',
+    accent: '#e2c275',
+  },
+  {
     id: 'obsidian',
     name: 'Midnight Obsidian',
-    subtitle: 'Deep velvet slate & champagne gold',
+    subtitle: 'Velvet slate & champagne gold',
     swatch: '#131924',
     accent: '#e5c883',
   },
   {
     id: 'walnut',
     name: 'Warm Walnut',
-    subtitle: 'Burled parlor wood & heritage bronze',
+    subtitle: 'Burled parlor wood & bronze',
     swatch: '#321d12',
     accent: '#cfa063',
+  },
+] as const;
+
+export interface BoardStyleMeta {
+  readonly id: BoardStyleId;
+  readonly name: string;
+  readonly subtitle: string;
+  readonly frameColor: string;
+  readonly feltColor: string;
+}
+
+export const BOARD_STYLES: readonly BoardStyleMeta[] = [
+  {
+    id: 'classic-brass',
+    name: 'Classic Brass',
+    subtitle: 'Brushed antique gold frame',
+    frameColor: '#b79144',
+    feltColor: '#093423',
+  },
+  {
+    id: 'mahogany',
+    name: 'Mahogany Parlor',
+    subtitle: 'Inlaid rosewood & warm leather',
+    frameColor: '#6f3620',
+    feltColor: '#1f1009',
+  },
+  {
+    id: 'marble',
+    name: 'Ivory Marble',
+    subtitle: 'Alabaster stone & gold trim',
+    frameColor: '#e9dfc8',
+    feltColor: '#16382b',
+  },
+  {
+    id: 'obsidian-steel',
+    name: 'Obsidian Steel',
+    subtitle: 'Matte black bezel & silver trim',
+    frameColor: '#374151',
+    feltColor: '#0c1018',
+  },
+] as const;
+
+export interface CardStyleMeta {
+  readonly id: CardStyleId;
+  readonly name: string;
+  readonly subtitle: string;
+}
+
+export const CARD_STYLES: readonly CardStyleMeta[] = [
+  {
+    id: 'royal-ivory',
+    name: 'Royal Ivory',
+    subtitle: 'Warm ivory with illustrated faces',
+  },
+  {
+    id: 'noir-gold',
+    name: 'Midnight Gold',
+    subtitle: 'Obsidian black deck & gold ink',
+  },
+  {
+    id: 'parchment',
+    name: 'Vintage Heritage',
+    subtitle: 'Antique parchment & ornate filigree',
+  },
+  {
+    id: 'tournament',
+    name: 'Crisp Tournament',
+    subtitle: 'Pure white jumbo-index minimalism',
+  },
+] as const;
+
+export interface ChipStyleMeta {
+  readonly id: ChipStyleId;
+  readonly name: string;
+  readonly subtitle: string;
+}
+
+export const CHIP_STYLES: readonly ChipStyleMeta[] = [
+  {
+    id: 'casino-clay',
+    name: 'Casino Clay',
+    subtitle: 'Ribbed Monte Carlo stripe chip',
+  },
+  {
+    id: 'royal-crown',
+    name: 'Sovereign Coin',
+    subtitle: 'Milled gold rim & royal crown',
+  },
+  {
+    id: 'gem-jewel',
+    name: 'Faceted Gem',
+    subtitle: 'Jewel-cut enamel & platinum bezel',
+  },
+  {
+    id: 'minimal-ring',
+    name: 'Modern Disc',
+    subtitle: 'Sleek matte disc & clean contrast ring',
   },
 ] as const;
 
