@@ -55,6 +55,7 @@
           ".write": "auth != null && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()"
         },
         "actions": {
+          ".read": "auth != null && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()",
           "$uid": {
             ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())",
             ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
