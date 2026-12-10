@@ -55,7 +55,7 @@ function getAudioContextClass(): AudioContextConstructor | null {
   return scope.AudioContext ?? scope.webkitAudioContext ?? null;
 }
 
-function triggerHaptic(ms: number, enabled: boolean): void {
+function triggerHaptic(ms: number | number[], enabled: boolean): void {
   if (!enabled) return;
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
@@ -567,7 +567,8 @@ class TabletopSoundEngine implements SoundEngine {
   }
 
   playTurnAlert(): void {
-    triggerHaptic(18, this.hapticsEnabled);
+    // Distinct double-pulse so you can feel it is your turn
+    triggerHaptic([70, 60, 110], this.hapticsEnabled);
     if (this.muted) return;
     const ready = this.ensureContext();
     if (!ready) return;

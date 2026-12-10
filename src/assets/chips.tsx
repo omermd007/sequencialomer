@@ -32,30 +32,30 @@ const CHIP_PALETTE: Record<
   }
 > = {
   blue: {
-    top: '#3b82f6',
-    mid: '#1e62d0',
-    deep: '#10377a',
-    rimDark: '#0a214a',
+    top: '#2a62c4',
+    mid: '#17479a',
+    deep: '#0b2556',
+    rimDark: '#061630',
     inlay: '#f7efe0',
     emblem: '#eff6ff',
     ringStroke: '#93c5fd',
     gemLight: '#93c5fd',
   },
   red: {
-    top: '#ef4444',
-    mid: '#d62839',
-    deep: '#8a1320',
-    rimDark: '#4f0911',
+    top: '#c42030',
+    mid: '#9f1624',
+    deep: '#620c16',
+    rimDark: '#3a060c',
     inlay: '#f8efe2',
     emblem: '#fff1f2',
     ringStroke: '#fda4af',
     gemLight: '#fda4af',
   },
   green: {
-    top: '#22c57e',
-    mid: '#16a364',
-    deep: '#0a5b37',
-    rimDark: '#052e1b',
+    top: '#12945a',
+    mid: '#0d7347',
+    deep: '#064229',
+    rimDark: '#032416',
     inlay: '#fbf3de',
     emblem: '#ecfdf5',
     ringStroke: '#f2d991',
@@ -240,42 +240,54 @@ export function CasinoChipSvg({
           )}
         </g>
       ) : activeStyle === 'minimal-ring' ? (
-        /* 4. MODERN DISC — sleek matte disc with clean high-contrast double ring */
+        /* 4. OBSIDIAN SEAL — dark glass domed disc, brushed-metal team ring & engraved ticks */
         <g>
           <circle
             cx="32"
             cy="32"
             r="26"
-            fill={palette.rimDark}
-            stroke="#ffffff"
-            strokeOpacity="0.82"
-            strokeWidth="1.4"
+            fill="#0b0e14"
+            stroke={`url(#${silverGradId})`}
+            strokeWidth="1.6"
           />
-          <circle cx="32" cy="32" r="24" fill={`url(#${bodyGradId})`} />
+          <circle cx="32" cy="32" r="23.2" fill={palette.rimDark} />
           <circle
             cx="32"
             cy="32"
-            r="17.8"
+            r="20.4"
             fill="none"
-            stroke="#ffffff"
-            strokeWidth="2.6"
-            opacity="0.88"
+            stroke={palette.mid}
+            strokeWidth="4.4"
           />
           <circle
             cx="32"
             cy="32"
-            r="9.5"
-            fill={palette.deep}
-            stroke={palette.ringStroke}
-            strokeWidth="1.2"
+            r="22.4"
+            fill="none"
+            stroke="#e2e8f0"
+            strokeWidth="1.8"
+            strokeDasharray="1.2 4.6"
+            opacity="0.55"
+          />
+          <circle cx="32" cy="32" r="15.6" fill={`url(#${bodyGradId})`} />
+          <ellipse cx="27.5" cy="25" rx="8.5" ry="4.6" fill="#ffffff" opacity="0.16" />
+          <circle
+            cx="32"
+            cy="32"
+            r="15.6"
+            fill="none"
+            stroke="rgba(255,255,255,0.28)"
+            strokeWidth="0.8"
           />
           {locked ? (
             <path
-              d="M26 35l-1.2-6.5 3.6 2.2L32 26l3.6 4.7 3.6-2.2L38 35z"
-              fill="#fff1b8"
+              d="M25 35l-1.5-7.5 4.2 2.8L32 24.5l4.3 5.8 4.2-2.8L39 35z"
+              fill={`url(#${goldGradId})`}
+              stroke="#3f2b08"
+              strokeWidth="0.7"
             />
           ) : (
-            <circle cx="32" cy="32" r="3.6" fill="#ffffff" opacity="0.92" />
+            <circle cx="32" cy="32" r="3.2" fill="#e2e8f0" opacity="0.85" />
           )}
         </g>
       ) : (

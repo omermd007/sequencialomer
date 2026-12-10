@@ -614,9 +614,14 @@ export function PlayingCardSvg({
     // top rank & suit pip always remain 100% crisp and legible.
     const rawPct = boardArtOpacityProp ?? contextBoardArtOpacity;
     const level = Math.max(0.15, Math.min(1, rawPct / 100));
-    const centerPipOpacity = hasChip ? Math.min(level * 0.55, 0.45) : level;
-    const centerAceOpacity = hasChip ? Math.min(level * 0.6, 0.48) : Math.min(1, level + 0.04);
-    const centerCourtOpacity = hasChip ? Math.min(level * 0.62, 0.52) : Math.min(1, level + 0.08);
+    // Midnight Gold is calmer on the board: muted frame, no inner ornate line, softer art
+    const calm = activeStyle === 'noir-gold';
+    const calmFactor = calm ? 0.62 : 1;
+    const centerPipOpacity = (hasChip ? Math.min(level * 0.55, 0.45) : level) * calmFactor;
+    const centerAceOpacity =
+      (hasChip ? Math.min(level * 0.6, 0.48) : Math.min(1, level + 0.04)) * calmFactor;
+    const centerCourtOpacity =
+      (hasChip ? Math.min(level * 0.62, 0.52) : Math.min(1, level + 0.08)) * calmFactor;
 
     return (
       <svg
@@ -640,11 +645,11 @@ export function PlayingCardSvg({
           height="108"
           rx="6"
           fill={`url(#${faceBgId})`}
-          stroke={isHighlighted ? '#00e5ff' : theme.border}
+          stroke={isHighlighted ? '#00e5ff' : calm ? '#5d5236' : theme.border}
           strokeWidth={isHighlighted ? '3.2' : '1.4'}
         />
 
-        {theme.isOrnateFrame && (
+        {theme.isOrnateFrame && !calm && (
           <rect
             x="4"
             y="4"

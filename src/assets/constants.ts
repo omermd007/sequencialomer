@@ -163,8 +163,8 @@ export const CHIP_STYLES: readonly ChipStyleMeta[] = [
   },
   {
     id: 'minimal-ring',
-    name: 'Modern Disc',
-    subtitle: 'Sleek matte disc & clean contrast ring',
+    name: 'Obsidian Seal',
+    subtitle: 'Dark glass disc & brushed-metal ring',
   },
 ] as const;
 
