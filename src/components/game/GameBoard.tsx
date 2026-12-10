@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CasinoChipSvg, CornerMedallionSvg, PlayingCardSvg, TEAM_META } from '../../assets';
 import { OFFICIAL_BOARD_LAYOUT, coordKey, getJackKind, isCornerCoord } from '../../engine';
 import type { CardCode, Coord, PublicGameState, ReplayFrame, TeamId } from '../../types';
@@ -51,6 +51,38 @@ export function GameBoard({
   }, []);
 
   const isReplay = replayFrame !== null && replayFrame !== undefined;
+
+  // Chips removed by a one-eyed Jack linger briefly with a fun vanish animation
+  const [departing, setDeparting] = useState<Map<string, { team: TeamId; locked: boolean }>>(
+    () => new Map(),
+  );
+  const prevChipsRef = useRef(state.chips);
+  useEffect(() => {
+    const prev = prevChipsRef.current;
+    prevChipsRef.current = state.chips;
+    const move = state.lastMove;
+    if (!move || move.type !== jack-remove || !move.target) {
+      return;
+    }
+    const key = coordKey(move.target);
+    const gone = prev[key];
+    if (!gone || state.chips[key]) {
+      return;
+    }
+    setDeparting((cur) => {
+      const next = new Map(cur);
+      next.set(key, { team: gone.team, locked: Boolean(gone.locked) });
+      return next;
+    });
+    const timer = setTimeout(() => {
+      setDeparting((cur) => {
+        const next = new Map(cur);
+        next.delete(key);
+        return next;
+      });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [state.chips, state.lastMove]);
   const jackKind = useMemo(
     () => (selectedCard ? getJackKind(selectedCard) : null),
     [selectedCard],
@@ -180,6 +212,18 @@ export function GameBoard({
                         }`}
                         aria-hidden="true"
                       />
+                    )}
+
+                    {/* Vanishing chip after a Jack removal */}
+                    {!chipTeam && !corner && !isReplay && departing.has(key) && (
+                      <span className="board-chip-wrap board-chip-wrap--vanish" aria-hidden="true">
+                        <span className="board-chip-poof" />
+                        <CasinoChipSvg
+                          team={departing.get(key)!.team}
+                          locked={false}
+                          className="board-chip-svg"
+                        />
+                      </span>
                     )}
 
                     {/* Placed Casino Chip (lower-centered so big top rank & suit remain legible!) */}

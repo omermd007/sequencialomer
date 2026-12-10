@@ -20,6 +20,61 @@
   }
 }
 
+/* Subtle placement settle (soft, not distracting) */
+@keyframes chip-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(-5px) scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Fun removal: pop, spin & fade away with a pink poof ring */
+@keyframes chip-vanish {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 0 rgba(255, 42, 109, 0));
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.22) rotate(-8deg);
+    filter: drop-shadow(0 0 8px rgba(255, 42, 109, 0.95));
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.2) rotate(260deg);
+    filter: drop-shadow(0 0 2px rgba(255, 42, 109, 0));
+  }
+}
+
+@keyframes chip-poof {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.board-chip-wrap--vanish .board-chip-svg {
+  animation: chip-vanish 900ms cubic-bezier(0.5, 0, 0.75, 0.4) both;
+}
+
+.board-chip-poof {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 3px solid #ff2a6d;
+  pointer-events: none;
+  animation: chip-poof 700ms ease-out both;
+}
+
 @keyframes domino-jump {
   0% {
     transform: translateY(0) scale(1);

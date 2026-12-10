@@ -125,7 +125,7 @@ export function CasinoChipSvg({
       className={className}
       style={
         animateDrop
-          ? { animation: 'chip-drop-bounce 340ms var(--ease-bounce) both' }
+          ? { animation: 'chip-settle 300ms cubic-bezier(0.22, 1, 0.36, 1) both' }
           : undefined
       }
       aria-label={`${team} chip${locked ? ' (locked sequence)' : ''}`}
