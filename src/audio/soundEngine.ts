@@ -655,222 +655,45 @@ class TabletopSoundEngine implements SoundEngine {
     });
   }
 
+  private readonly soundboardCache = new Map<string, HTMLAudioElement>();
+
   playSoundboard(id: string): void {
     if (this.muted) return;
-    const ready = this.ensureContext();
-    if (!ready) return;
-    const { ctx, out } = ready;
-    const now = ctx.currentTime;
+    const allowed = new Set([
+      'airhorn',
+      'bruh',
+      'sad-trombone',
+      'vine-boom',
+      'rimshot',
+      'dramatic',
+      'evil-laugh',
+      'applause',
+    ]);
+    if (!allowed.has(id)) {
+      this.playBanterPop();
+      return;
+    }
 
-    switch (id) {
-      case 'airhorn': {
-        // Classic triple brassy airhorn (B-B-BAAA!)
-        const blasts = [
-          { t: 0, dur: 0.14 },
-          { t: 0.17, dur: 0.14 },
-          { t: 0.34, dur: 0.52 },
-        ];
-        for (const b of blasts) {
-          for (const detune of [-12, 0, 11]) {
-            const osc = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(392, now + b.t);
-            osc.detune.setValueAtTime(detune, now + b.t);
-            filter.type = 'bandpass';
-            filter.frequency.setValueAtTime(1150, now + b.t);
-            filter.Q.setValueAtTime(1.4, now + b.t);
-            gain.gain.setValueAtTime(0.0001, now + b.t);
-            gain.gain.linearRampToValueAtTime(0.11, now + b.t + 0.015);
-            gain.gain.setValueAtTime(0.1, now + b.t + b.dur - 0.04);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + b.t + b.dur);
-            osc.connect(filter);
-            filter.connect(gain);
-            gain.connect(out);
-            osc.start(now + b.t);
-            osc.stop(now + b.t + b.dur + 0.02);
-          }
-        }
-        break;
+    if (typeof Audio === 'undefined') {
+      return;
+    }
+
+    try {
+      const base = (import.meta.env?.BASE_URL ?? './').replace(/\/+$/, '');
+      const src = `${base}/sounds/${id}.mp3`;
+      let baseEl = this.soundboardCache.get(id);
+      if (!baseEl) {
+        baseEl = new Audio(src);
+        baseEl.preload = 'auto';
+        this.soundboardCache.set(id, baseEl);
       }
-
-      case 'bruh': {
-        // Deep deadpan descending bass-formant "bruh"
-        const osc = ctx.createOscillator();
-        const filter = ctx.createBiquadFilter();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(148, now);
-        osc.frequency.exponentialRampToValueAtTime(92, now + 0.36);
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(520, now);
-        filter.frequency.exponentialRampToValueAtTime(290, now + 0.36);
-        filter.Q.setValueAtTime(3.2, now);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.28, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(out);
-        osc.start(now);
-        osc.stop(now + 0.45);
-        break;
-      }
-
-      case 'sad-trombone': {
-        // Classic wah-wah-wah-waaaah (Bb3 -> A3 -> Ab3 -> G3)
-        const notes = [
-          { f: 233.08, t: 0, dur: 0.26 },
-          { f: 220.0, t: 0.28, dur: 0.26 },
-          { f: 207.65, t: 0.56, dur: 0.26 },
-          { f: 196.0, t: 0.84, dur: 0.72 },
-        ];
-        for (let i = 0; i < notes.length; i += 1) {
-          const n = notes[i];
-          const osc = ctx.createOscillator();
-          const filter = ctx.createBiquadFilter();
-          const gain = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(n.f, now + n.t);
-          if (i === 3) {
-            osc.frequency.linearRampToValueAtTime(n.f * 0.93, now + n.t + n.dur);
-          }
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(980, now + n.t);
-          filter.frequency.exponentialRampToValueAtTime(420, now + n.t + n.dur);
-          gain.gain.setValueAtTime(0.0001, now + n.t);
-          gain.gain.linearRampToValueAtTime(0.18, now + n.t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.dur);
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(out);
-          osc.start(now + n.t);
-          osc.stop(now + n.t + n.dur + 0.03);
-        }
-        break;
-      }
-
-      case 'vine-boom': {
-        // Punchy sub-bass thud + crisp transient crack
-        this.playTone(ctx, out, {
-          startTime: now,
-          duration: 0.58,
-          type: 'sine',
-          freqStart: 130,
-          freqEnd: 34,
-          peakGain: 0.42,
-          attack: 0.003,
-        });
-        this.playFilteredNoise(ctx, out, {
-          startTime: now,
-          duration: 0.12,
-          filterType: 'lowpass',
-          freqStart: 480,
-          peakGain: 0.24,
-        });
-        break;
-      }
-
-      case 'rimshot': {
-        // Ba-dum-tss!
-        this.playTone(ctx, out, {
-          startTime: now,
-          duration: 0.09,
-          type: 'triangle',
-          freqStart: 210,
-          freqEnd: 95,
-          peakGain: 0.25,
-          attack: 0.002,
-        });
-        this.playFilteredNoise(ctx, out, {
-          startTime: now + 0.01,
-          duration: 0.06,
-          filterType: 'bandpass',
-          freqStart: 1800,
-          q: 1.5,
-          peakGain: 0.14,
-        });
-        this.playTone(ctx, out, {
-          startTime: now + 0.16,
-          duration: 0.11,
-          type: 'triangle',
-          freqStart: 160,
-          freqEnd: 72,
-          peakGain: 0.28,
-          attack: 0.002,
-        });
-        this.playFilteredNoise(ctx, out, {
-          startTime: now + 0.34,
-          duration: 0.42,
-          filterType: 'highpass',
-          freqStart: 5200,
-          peakGain: 0.18,
-        });
-        break;
-      }
-
-      case 'dramatic': {
-        // Dun-dun-DUUUN!
-        const hits = [
-          { t: 0, dur: 0.16, freqs: [196, 233.08, 293.66], g: 0.11 },
-          { t: 0.2, dur: 0.16, freqs: [185, 220, 277.18], g: 0.12 },
-          { t: 0.42, dur: 0.78, freqs: [146.83, 174.61, 220, 293.66], g: 0.14 },
-        ];
-        for (const h of hits) {
-          for (const f of h.freqs) {
-            this.playTone(ctx, out, {
-              startTime: now + h.t,
-              duration: h.dur,
-              type: 'sawtooth',
-              freqStart: f,
-              peakGain: h.g,
-              attack: 0.012,
-              lowpassHz: 950,
-            });
-          }
-        }
-        break;
-      }
-
-      case 'evil-laugh': {
-        // Mischievous descending staccato "mua-ha-ha-ha-ha!"
-        const steps = [392, 349.23, 311.13, 277.18, 246.94, 207.65];
-        steps.forEach((f, idx) => {
-          const t = now + idx * 0.115;
-          this.playTone(ctx, out, {
-            startTime: t,
-            duration: 0.095,
-            type: 'sawtooth',
-            freqStart: f * 1.06,
-            freqEnd: f * 0.92,
-            peakGain: 0.16,
-            attack: 0.008,
-            lowpassHz: 1400,
-          });
-        });
-        break;
-      }
-
-      case 'applause': {
-        // Layered rapid clap bursts
-        for (let i = 0; i < 14; i += 1) {
-          const offset = i * 0.055 + (i % 3) * 0.012;
-          this.playFilteredNoise(ctx, out, {
-            startTime: now + offset,
-            duration: 0.055,
-            filterType: 'bandpass',
-            freqStart: 1100 + (i % 4) * 260,
-            q: 1.6,
-            peakGain: i < 10 ? 0.11 : 0.06,
-          });
-        }
-        break;
-      }
-
-      default:
-        this.playBanterPop();
-        break;
+      const clip = baseEl.cloneNode(true) as HTMLAudioElement;
+      clip.volume = 0.72;
+      void clip.play().catch(() => {
+        // Autoplay may be blocked until first user tap; ignore silently
+      });
+    } catch {
+      this.playBanterPop();
     }
   }
 }

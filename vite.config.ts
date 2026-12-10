@@ -29,7 +29,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,woff2,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2,png,mp3,webmanifest}'],
       },
       manifest: {
         name: 'SEQUENCE — Royal Tabletop Edition',
