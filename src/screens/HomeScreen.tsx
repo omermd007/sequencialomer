@@ -8,6 +8,7 @@ import {
   THEMES,
 } from '../assets';
 import { soundEngine } from '../audio';
+import { APP_VERSION_LABEL } from '../version';
 import { CustomizeModal } from '../components/CustomizeModal';
 import { StatsModal } from '../components/StatsModal';
 import { getSequencesToWin, getValidPlayerCounts } from '../engine';
@@ -193,6 +194,9 @@ export function HomeScreen({
           </div>
 
           <div className="home-header-meta">
+            <span className="version-badge" title="Current app build version">
+              {APP_VERSION_LABEL}
+            </span>
             <span
               className={`transport-badge ${cloudConfigured ? 'transport-cloud' : 'transport-local'}`}
               title={

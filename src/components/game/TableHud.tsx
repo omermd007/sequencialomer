@@ -11,6 +11,7 @@ import {
   THEMES,
 } from '../../assets';
 import { soundEngine } from '../../audio';
+import { APP_VERSION_LABEL } from '../../version';
 import { useCustomization } from '../../storage/CustomizationContext';
 import { updateProfileStore } from '../../storage/profileStore';
 import type {
@@ -760,7 +761,7 @@ export function TableHud({
           <div className="bottom-sheet__head">
             <div>
               <span className="drawer-eyebrow">
-                ROOM {state.roomCode} · {connectionStatus === 'connected' ? 'LIVE' : connectionStatus.toUpperCase()}
+                ROOM {state.roomCode} · {connectionStatus === 'connected' ? 'LIVE' : connectionStatus.toUpperCase()} · {APP_VERSION_LABEL}
               </span>
               <h2 className="bottom-sheet__title font-display">Table Menu</h2>
             </div>
