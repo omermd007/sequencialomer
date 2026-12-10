@@ -63,6 +63,29 @@ export function GameScreen({
   const [activeReplayIndex, setActiveReplayIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [showVictoryOverlay, setShowVictoryOverlay] = useState<boolean>(
+    () => state.status === 'finished',
+  );
+  const victoryPrevStatusRef = useRef(state.status);
+
+  useEffect(() => {
+    const prevStatus = victoryPrevStatusRef.current;
+    victoryPrevStatusRef.current = state.status;
+    if (state.status !== 'finished') {
+      setShowVictoryOverlay(false);
+      return;
+    }
+    if (prevStatus === 'finished') {
+      setShowVictoryOverlay(true);
+      return;
+    }
+    // Let the winning chip bounce, golden sequence beam, and domino jump play out first
+    setShowVictoryOverlay(false);
+    const timer = window.setTimeout(() => {
+      setShowVictoryOverlay(true);
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [state.status]);
 
   const currentTurnUid = state.seatOrder[state.currentSeatIndex] ?? null;
   const isMyTurn =
@@ -378,7 +401,7 @@ export function GameScreen({
             extraDockAction={extraDockAction}
           />
 
-          {state.status === 'finished' ? (
+          {state.status === 'finished' && showVictoryOverlay ? (
             <VictoryOverlay
               state={state}
               isHost={isHost}

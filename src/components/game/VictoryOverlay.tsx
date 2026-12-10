@@ -81,7 +81,10 @@ function createParticle(
   };
 }
 
-function seriesBannerSubtitle(state: PublicGameState, winnerTeam: TeamId): string {
+function seriesBannerSubtitle(state: PublicGameState, winnerTeam: TeamId | null): string {
+  if (!winnerTeam) {
+    return 'All cards exhausted — tabletop stalemate!';
+  }
   const winnerName = TEAM_META[winnerTeam].label;
   if (state.series.seriesWinner) {
     return `${TEAM_META[state.series.seriesWinner].label} claims the championship series!`;
@@ -113,8 +116,11 @@ export function VictoryOverlay({
   const fanfareKeyRef = useRef<string | null>(null);
   const [autoPlaying, setAutoPlaying] = useState<boolean>(false);
 
-  const winnerTeam: TeamId = state.winnerTeam ?? 'blue';
-  const winnerMeta = TEAM_META[winnerTeam];
+  const isDraw = state.winnerTeam === null;
+  const winnerTeam: TeamId | null = state.winnerTeam;
+  const winnerMeta = winnerTeam
+    ? TEAM_META[winnerTeam]
+    : { label: 'Draw', hex: '#d8b35e', lightHex: '#f6d97e' };
   const isReplayActive = activeReplayIndex !== null;
 
   const activeTeams: TeamId[] = useMemo(
@@ -124,7 +130,7 @@ export function VictoryOverlay({
 
   // Play victory fanfare once per completed match
   useEffect(() => {
-    const key = `${state.roomCode}:${state.series.gamesPlayed}:${state.turnNumber}:${winnerTeam}`;
+    const key = `${state.roomCode}:${state.series.gamesPlayed}:${state.turnNumber}:${winnerTeam ?? 'draw'}`;
     if (fanfareKeyRef.current !== key) {
       fanfareKeyRef.current = key;
       soundEngine.playVictoryFanfare();
@@ -377,13 +383,17 @@ export function VictoryOverlay({
       <div className="victory-modal">
         <div className="victory-banner">
           <span className="victory-crown" aria-hidden="true">
-            👑
+            {isDraw ? '🤝' : '👑'}
           </span>
           <div className="victory-eyebrow font-display">
-            {state.series.seriesWinner ? 'SERIES CHAMPIONSHIP' : 'MATCH COMPLETE'}
+            {state.series.seriesWinner
+              ? 'SERIES CHAMPIONSHIP'
+              : isDraw
+                ? 'TABLETOP STALEMATE'
+                : 'MATCH COMPLETE'}
           </div>
           <h2 id="victory-banner-title" className="victory-title font-display">
-            {winnerMeta.label} Wins!
+            {isDraw ? 'Match Draw!' : `${winnerMeta.label} Wins!`}
           </h2>
           <p className="victory-subtitle">{seriesBannerSubtitle(state, winnerTeam)}</p>
         </div>

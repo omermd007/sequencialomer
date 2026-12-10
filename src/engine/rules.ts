@@ -447,11 +447,52 @@ function buildBoardSnapshot(chips: Record<string, BoardChip>): Record<string, Te
   return snapshot;
 }
 
+export function findNextActiveSeatIndex(
+  seatOrder: readonly string[],
+  players: Record<string, PlayerSeat>,
+  fromIndex: number,
+): number {
+  const count = seatOrder.length;
+  if (count === 0) {
+    return -1;
+  }
+  for (let step = 1; step <= count; step += 1) {
+    const idx = (fromIndex + step) % count;
+    const uid = seatOrder[idx];
+    if ((players[uid]?.handCount ?? 0) > 0) {
+      return idx;
+    }
+  }
+  return -1;
+}
+
+function resolveExhaustedWinner(
+  scores: Record<TeamId, number>,
+  teamCount: 2 | 3,
+): TeamId | null {
+  const teams: readonly TeamId[] = teamCount === 3 ? TEAM_ORDER_3 : TEAM_ORDER_2;
+  let bestTeam: TeamId | null = null;
+  let bestScore = -1;
+  let tied = false;
+  for (const team of teams) {
+    const score = scores[team] ?? 0;
+    if (score > bestScore) {
+      bestScore = score;
+      bestTeam = team;
+      tied = false;
+    } else if (score === bestScore) {
+      tied = true;
+    }
+  }
+  return tied || bestScore <= 0 ? null : bestTeam;
+}
+
 function drawReplacementAndDiscard(
   drawPile: readonly CardInstance[],
   discardPile: readonly CardCode[],
   playedCode: CardCode,
   turnNumber: number,
+  chips?: Record<string, BoardChip>,
 ): {
   nextDrawPile: CardInstance[];
   nextDiscardPile: CardCode[];
@@ -462,12 +503,18 @@ function drawReplacementAndDiscard(
   let drawnCard: CardInstance | null = null;
 
   if (nextDrawPile.length === 0 && nextDiscardPile.length > 0) {
-    const reshuffledCodes = csprngShuffle(nextDiscardPile);
-    nextDrawPile = reshuffledCodes.map((code, idx) => ({
-      id: `r${turnNumber}_${idx}_${code}_${generateNonce().slice(0, 6)}`,
-      code,
-      nonce: generateNonce(),
-    }));
+    // Retire dead cards permanently when reshuffling so an almost-full board doesn't loop forever
+    const playableDiscards = chips
+      ? nextDiscardPile.filter((code) => !isDeadCard(code, chips))
+      : nextDiscardPile;
+    if (playableDiscards.length > 0) {
+      const reshuffledCodes = csprngShuffle(playableDiscards);
+      nextDrawPile = reshuffledCodes.map((code, idx) => ({
+        id: `r${turnNumber}_${idx}_${code}_${generateNonce().slice(0, 6)}`,
+        code,
+        nonce: generateNonce(),
+      }));
+    }
     nextDiscardPile = [];
   }
 
@@ -587,6 +634,7 @@ export async function applyPlayerAction(params: {
       secret.discardPile,
       cardCode,
       publicState.turnNumber,
+      publicState.chips,
     );
 
     delete nextCommits[actingUid][action.cardId];
@@ -623,17 +671,53 @@ export async function applyPlayerAction(params: {
       lockedSnapshot: publicState.lockedSequences.map((seq) => seq.cells.map(coordKey)),
     };
 
+    const nextMoveHistory = [...publicState.moveHistory, moveRecord];
+    let swapStatus: RoomStatus = publicState.status;
+    let swapWinner: TeamId | null = publicState.winnerTeam;
+    let swapAwards: MatchAward[] = publicState.awards;
+    let swapSeatIndex = publicState.currentSeatIndex;
+    let swapTurnNumber = publicState.turnNumber;
+    let swapDeadline = publicState.turnDeadlineAt;
+    let swapDeadFlag = true;
+
+    // If the player swapped their last dead card and no cards remain in the deck, skip them immediately
+    if (nextPlayers[actingUid].handCount === 0) {
+      const nextActive = findNextActiveSeatIndex(
+        publicState.seatOrder,
+        nextPlayers,
+        publicState.currentSeatIndex,
+      );
+      if (nextActive === -1) {
+        swapStatus = 'finished';
+        swapWinner = resolveExhaustedWinner(publicState.scores, publicState.config.teamCount);
+        swapAwards = computeMatchAwards(nextMoveHistory, nextPlayers, swapWinner);
+        swapDeadline = null;
+      } else {
+        swapSeatIndex = nextActive;
+        swapTurnNumber = publicState.turnNumber + 1;
+        swapDeadline =
+          publicState.config.turnTimerSec > 0 ? now + publicState.config.turnTimerSec * 1000 : null;
+        swapDeadFlag = false;
+      }
+    }
+
     const nextPublic: PublicGameState = {
       ...publicState,
+      status: swapStatus,
+      winnerTeam: swapWinner,
+      awards: swapAwards,
+      currentSeatIndex: swapSeatIndex,
+      turnNumber: swapTurnNumber,
+      turnDeadlineAt: swapDeadline,
       players: nextPlayers,
       turnStartedAt: now,
-      deadSwappedThisTurn: true,
+      deadSwappedThisTurn: swapDeadFlag,
       drawPileCount: nextDrawPile.length,
       discardPileCount: nextDiscardPile.length,
       discardTop:
         nextDiscardPile.length > 0 ? nextDiscardPile[nextDiscardPile.length - 1] : null,
       lastMove: moveRecord,
-      moveHistory: [...publicState.moveHistory, moveRecord],
+      moveHistory: nextMoveHistory,
     };
 
     const nextSecret: SecretDealerState = {
@@ -691,6 +775,7 @@ export async function applyPlayerAction(params: {
     secret.discardPile,
     cardCode,
     publicState.turnNumber,
+    workingChips,
   );
 
   delete nextCommits[actingUid][action.cardId];
@@ -786,6 +871,47 @@ export async function applyPlayerAction(params: {
         (publicState.series.startingSeatOffset + 1) % Math.max(1, publicState.seatOrder.length),
       seriesWinner,
     };
+  } else {
+    // Skip any player whose hand has already run out (no 30s wait on empty hands!)
+    const nextActive = findNextActiveSeatIndex(
+      publicState.seatOrder,
+      nextPlayers,
+      publicState.currentSeatIndex,
+    );
+    if (nextActive === -1) {
+      // Every player is out of cards — end the match cleanly as a Draw (or leader win)
+      nextStatus = 'finished';
+      winnerTeam = resolveExhaustedWinner(nextScores, publicState.config.teamCount);
+      awards = computeMatchAwards(nextMoveHistory, nextPlayers, winnerTeam);
+      nextSeatIndex = publicState.currentSeatIndex;
+      nextTurnNumber = publicState.turnNumber;
+      nextTurnDeadlineAt = null;
+
+      const prevWins = publicState.series.wins;
+      const nextWins: Record<TeamId, number> = {
+        blue: prevWins.blue + (winnerTeam === 'blue' ? 1 : 0),
+        red: prevWins.red + (winnerTeam === 'red' ? 1 : 0),
+        green: prevWins.green + (winnerTeam === 'green' ? 1 : 0),
+      };
+      const format = publicState.series.format;
+      let seriesWinner = publicState.series.seriesWinner;
+      if (format > 0 && winnerTeam) {
+        const winsNeeded = Math.ceil(format / 2);
+        if (nextWins[winnerTeam] >= winsNeeded) {
+          seriesWinner = winnerTeam;
+        }
+      }
+      nextSeries = {
+        format,
+        gamesPlayed: publicState.series.gamesPlayed + 1,
+        wins: nextWins,
+        startingSeatOffset:
+          (publicState.series.startingSeatOffset + 1) % Math.max(1, publicState.seatOrder.length),
+        seriesWinner,
+      };
+    } else {
+      nextSeatIndex = nextActive;
+    }
   }
 
   const nextPublic: PublicGameState = {

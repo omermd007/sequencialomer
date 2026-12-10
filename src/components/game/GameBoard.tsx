@@ -52,10 +52,10 @@ export function GameBoard({
 
   const isReplay = replayFrame !== null && replayFrame !== undefined;
 
-  // Chips removed by a one-eyed Jack linger briefly with a fun vanish animation
-  const [departing, setDeparting] = useState<Map<string, { team: TeamId; locked: boolean }>>(
-    () => new Map(),
-  );
+  // Chips removed by a one-eyed Jack travel off the board with a fun launch animation
+  const [departing, setDeparting] = useState<
+    Map<string, { team: TeamId; locked: boolean; flyX: string; flyY: string; flyRot: string }>
+  >(() => new Map());
   const prevChipsRef = useRef(state.chips);
   useEffect(() => {
     const prev = prevChipsRef.current;
@@ -69,9 +69,13 @@ export function GameBoard({
     if (!gone || state.chips[key]) {
       return;
     }
+    const goRight = move.target.col >= 5;
+    const flyX = goRight ? `${(11 - move.target.col) * 115}%` : `${-(move.target.col + 2) * 115}%`;
+    const flyY = `${-(move.target.row + 3.5) * 75}%`;
+    const flyRot = goRight ? '540deg' : '-540deg';
     setDeparting((cur) => {
       const next = new Map(cur);
-      next.set(key, { team: gone.team, locked: Boolean(gone.locked) });
+      next.set(key, { team: gone.team, locked: Boolean(gone.locked), flyX, flyY, flyRot });
       return next;
     });
     const timer = setTimeout(() => {
@@ -80,7 +84,7 @@ export function GameBoard({
         next.delete(key);
         return next;
       });
-    }, 1000);
+    }, 1150);
     return () => clearTimeout(timer);
   }, [state.chips, state.lastMove]);
   const jackKind = useMemo(
@@ -215,16 +219,29 @@ export function GameBoard({
                     )}
 
                     {/* Vanishing chip after a Jack removal */}
-                    {!chipTeam && !corner && !isReplay && departing.has(key) && (
-                      <span className="board-chip-wrap board-chip-wrap--vanish" aria-hidden="true">
-                        <span className="board-chip-poof" />
-                        <CasinoChipSvg
-                          team={departing.get(key)!.team}
-                          locked={false}
-                          className="board-chip-svg"
-                        />
-                      </span>
-                    )}
+                    {!chipTeam && !corner && !isReplay && departing.has(key) && (() => {
+                      const dep = departing.get(key)!;
+                      return (
+                        <span
+                          className="board-chip-wrap board-chip-wrap--vanish"
+                          style={
+                            {
+                              '--fly-x': dep.flyX,
+                              '--fly-y': dep.flyY,
+                              '--fly-rot': dep.flyRot,
+                            } as React.CSSProperties
+                          }
+                          aria-hidden="true"
+                        >
+                          <span className="board-chip-poof" />
+                          <CasinoChipSvg
+                            team={dep.team}
+                            locked={false}
+                            className="board-chip-svg"
+                          />
+                        </span>
+                      );
+                    })()}
 
                     {/* Placed Casino Chip (lower-centered so big top rank & suit remain legible!) */}
                     {chipTeam && !corner && (

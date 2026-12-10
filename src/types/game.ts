@@ -128,7 +128,7 @@ export type MoveRecord = {
 };
 
 export type MatchAward = {
-  id: 'finisher' | 'assassin' | 'architect' | 'speedster';
+  id: string;
   title: string;
   subtitle: string;
   icon: string;

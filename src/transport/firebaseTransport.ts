@@ -14,6 +14,7 @@ import {
   buildAlternatingSeatOrder,
   chooseBotAction,
   dealNewMatch,
+  findNextActiveSeatIndex,
   generateRoomCode,
   getSequencesToWin,
   normalizePublicState,
@@ -567,8 +568,23 @@ export function createFirebaseTransport(): RoomTransport {
 
       const db = getRtdb();
       const now = Date.now();
-      const nextSeatIndex =
-        (latestPublic.currentSeatIndex + 1) % Math.max(1, latestPublic.seatOrder.length);
+      const nextActive = findNextActiveSeatIndex(
+        latestPublic.seatOrder,
+        latestPublic.players,
+        latestPublic.currentSeatIndex,
+      );
+      if (nextActive === -1) {
+        await withDbTimeout(
+          update(ref(db, `sequenceRooms/${code}/public`), {
+            status: 'finished',
+            turnDeadlineAt: null,
+          }),
+          `finishEmptyHands(${code})`,
+          DB_TIMEOUT_MS,
+        ).catch(() => {});
+        return;
+      }
+      const nextSeatIndex = nextActive;
       const nextDeadline =
         latestPublic.config.turnTimerSec > 0
           ? now + latestPublic.config.turnTimerSec * 1000

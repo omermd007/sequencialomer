@@ -549,4 +549,83 @@ describe('rules engine, normalization, dealing, Jacks, dead cards, and zero-trus
     expect(afterSecond.nextPublic.status).toBe('playing');
     expect(afterSecond.nextPublic.winnerTeam).toBeNull();
   });
+
+  it('skips players with 0 cards and finishes cleanly as a draw when all hands run out', async () => {
+    const base = makeLobbyState({
+      b1: makeSeat('b1', 'blue', 0),
+      g1: makeSeat('g1', 'green', 0),
+      b2: makeSeat('b2', 'blue', 1),
+      g2: makeSeat('g2', 'green', 1),
+    });
+    const dealt = await dealNewMatch(base);
+    const state = {
+      ...dealt.publicState,
+      currentSeatIndex: 0,
+      drawPileCount: 0,
+      discardPileCount: 0,
+      players: {
+        ...dealt.publicState.players,
+        [dealt.publicState.seatOrder[0]]: {
+          ...dealt.publicState.players[dealt.publicState.seatOrder[0]],
+          handCount: 1,
+        },
+        [dealt.publicState.seatOrder[1]]: {
+          ...dealt.publicState.players[dealt.publicState.seatOrder[1]],
+          handCount: 0,
+        },
+        [dealt.publicState.seatOrder[2]]: {
+          ...dealt.publicState.players[dealt.publicState.seatOrder[2]],
+          handCount: 1,
+        },
+        [dealt.publicState.seatOrder[3]]: {
+          ...dealt.publicState.players[dealt.publicState.seatOrder[3]],
+          handCount: 0,
+        },
+      },
+    };
+    const u0 = state.seatOrder[0];
+    const u2 = state.seatOrder[2];
+    const lastCard0: CardInstance = { id: 'end_0', code: '2S', nonce: 'n0' };
+    const lastCard2: CardInstance = { id: 'end_2', code: '3S', nonce: 'n2' };
+    const secret = {
+      drawPile: [] as CardInstance[],
+      discardPile: [] as CardCode[],
+      commits: {
+        [u0]: { [lastCard0.id]: await sha256Hex('2S:n0') },
+        [u2]: { [lastCard2.id]: await sha256Hex('3S:n2') },
+      },
+    };
+
+    // Seat 0 plays its last card; Seat 1 has 0 cards, so turn must jump directly to Seat 2
+    const after0 = await applyPlayerAction({
+      publicState: state,
+      secret,
+      playerHand: [lastCard0],
+      actingUid: u0,
+      action: { type: 'PLAY_CARD', cardId: lastCard0.id, target: getMatchingCoords('2S')[0] },
+    });
+    expect(after0.nextPublic.status).toBe('playing');
+    expect(after0.nextPublic.currentSeatIndex).toBe(2);
+    expect(after0.nextPublic.players[u0].handCount).toBe(0);
+
+    // Seat 2 plays its last card with empty draw & discard; all hands are now 0 -> Match Draw!
+    const after2 = await applyPlayerAction({
+      publicState: {
+        ...after0.nextPublic,
+        drawPileCount: 0,
+        discardPileCount: 0,
+      },
+      secret: {
+        ...after0.nextSecret,
+        drawPile: [],
+        discardPile: [],
+      },
+      playerHand: [lastCard2],
+      actingUid: u2,
+      action: { type: 'PLAY_CARD', cardId: lastCard2.id, target: getMatchingCoords('3S')[0] },
+    });
+    expect(after2.nextPublic.status).toBe('finished');
+    expect(after2.nextPublic.winnerTeam).toBeNull();
+    expect(after2.nextPublic.turnDeadlineAt).toBeNull();
+  });
 });

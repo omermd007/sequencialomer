@@ -39,7 +39,7 @@ export interface TableHudProps {
 
 type OpenSheet = 'banter' | 'history' | 'menu' | null;
 
-const REACTION_TTL_MS = 3800;
+const REACTION_TTL_MS = 4800;
 const NUDGE_COOLDOWN_MS = 10000;
 
 const SUIT_SYMBOLS: Record<string, { char: string; red: boolean }> = {
@@ -90,6 +90,7 @@ export function TableHud({
 }: TableHudProps): React.JSX.Element {
   const { boardStyle, cardStyle, chipStyle, boardArtOpacity } = useCustomization();
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
+  const [chatDraft, setChatDraft] = useState<string>('');
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [haptics, setHaptics] = useState<boolean>(() => soundEngine.isHapticsEnabled());
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -241,11 +242,27 @@ export function TableHud({
     onSendBanter({ kind: 'nudge', content: 'Your turn! 👋', targetUid });
   };
 
+  const recentChat = useMemo(() => {
+    return Object.values(state.reactions ?? {})
+      .sort((a, b) => a.timestamp - b.timestamp)
+      .slice(-8);
+  }, [state.reactions]);
+
   const handlePickBanter = (kind: 'emoji' | 'phrase', content: string): void => {
     soundEngine.unlock();
     soundEngine.playBanterPop();
     onSendBanter({ kind, content });
     setOpenSheet(null);
+  };
+
+  const handleSendChat = (e: React.FormEvent): void => {
+    e.preventDefault();
+    const trimmed = chatDraft.trim().slice(0, 120);
+    if (!trimmed) return;
+    soundEngine.unlock();
+    soundEngine.playBanterPop();
+    onSendBanter({ kind: 'phrase', content: trimmed });
+    setChatDraft('');
   };
 
   return (
@@ -393,11 +410,11 @@ export function TableHud({
         />
       )}
 
-      {/* 1. Banter & Emoji Sheet */}
+      {/* 1. Banter, Chat & Emoji Sheet */}
       {openSheet === 'banter' && (
         <div className="bottom-sheet" role="dialog" aria-label="Chat banter and emoji reactions">
           <div className="bottom-sheet__head">
-            <span className="bottom-sheet__title font-display">Table Banter</span>
+            <span className="bottom-sheet__title font-display">Table Chat &amp; Banter</span>
             <button
               type="button"
               className="bottom-sheet__close"
@@ -407,6 +424,41 @@ export function TableHud({
               ✕
             </button>
           </div>
+
+          {recentChat.length > 0 && (
+            <div className="sheet-chat-log" aria-label="Recent table messages">
+              {recentChat.map((msg) => (
+                <div key={msg.id} className="sheet-chat-msg">
+                  <span
+                    className="sheet-chat-msg__dot"
+                    style={{ backgroundColor: TEAM_META[msg.team]?.hex ?? 'var(--accent-gold)' }}
+                    aria-hidden="true"
+                  />
+                  <span className="sheet-chat-msg__sender">{msg.playerName}:</span>
+                  <span className="sheet-chat-msg__text">{msg.content}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <form className="sheet-chat-form" onSubmit={handleSendChat}>
+            <input
+              type="text"
+              className="sheet-chat-input"
+              placeholder="Type a message to the table…"
+              maxLength={120}
+              value={chatDraft}
+              onChange={(e) => setChatDraft(e.target.value)}
+              aria-label="Type a chat message"
+            />
+            <button
+              type="submit"
+              className="sheet-chat-send"
+              disabled={chatDraft.trim().length === 0}
+            >
+              Send
+            </button>
+          </form>
 
           <div className="sheet-emoji-grid">
             {BANTER_EMOJIS.map((emoji) => (
