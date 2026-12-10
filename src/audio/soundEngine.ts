@@ -282,24 +282,23 @@ class TabletopSoundEngine implements SoundEngine {
     const { ctx, out } = ready;
     const now = ctx.currentTime;
 
-    // Dry linen card thumb-flick
-    this.playFilteredNoise(ctx, out, {
-      startTime: now,
-      duration: 0.032,
-      filterType: 'bandpass',
-      freqStart: 2700,
-      freqEnd: 1900,
-      q: 1.9,
-      peakGain: 0.14,
-    });
+    // Smooth, subtle luxury card lift: soft warm sine pop + gentle paper brush
     this.playTone(ctx, out, {
       startTime: now,
-      duration: 0.028,
-      type: 'triangle',
-      freqStart: 380,
-      freqEnd: 240,
-      peakGain: 0.045,
-      attack: 0.002,
+      duration: 0.048,
+      type: 'sine',
+      freqStart: 460,
+      freqEnd: 590,
+      peakGain: 0.065,
+      attack: 0.005,
+    });
+    this.playFilteredNoise(ctx, out, {
+      startTime: now,
+      duration: 0.036,
+      filterType: 'lowpass',
+      freqStart: 1050,
+      freqEnd: 720,
+      peakGain: 0.038,
     });
   }
 
