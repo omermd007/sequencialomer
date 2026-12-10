@@ -16,7 +16,7 @@ describe('database.rules.json security structure', () => {
     expect(doc.rules['.read']).toBe(false);
     expect(doc.rules['.write']).toBe(false);
 
-    const room = doc.rules.rooms.$code;
+    const room = doc.rules.sequenceRooms.$code;
     expect(room).toBeDefined();
     expect(room.public['.read']).toContain('auth != null');
     expect(room.public['.write']).toContain('auth != null');
@@ -25,7 +25,7 @@ describe('database.rules.json security structure', () => {
 
   it('restricts private /hands/$uid reads to the owning player and writes to the host', () => {
     const doc = loadRules();
-    const handsRule = doc.rules.rooms.$code.hands.$uid;
+    const handsRule = doc.rules.sequenceRooms.$code.hands.$uid;
 
     expect(handsRule['.read']).toBe('auth != null && auth.uid === $uid');
     expect(handsRule['.write']).toContain('auth != null');
@@ -34,7 +34,7 @@ describe('database.rules.json security structure', () => {
 
   it('restricts /secret reads and writes strictly to the room host', () => {
     const doc = loadRules();
-    const secretRule = doc.rules.rooms.$code.secret;
+    const secretRule = doc.rules.sequenceRooms.$code.secret;
 
     expect(secretRule['.read']).toContain('auth != null');
     expect(secretRule['.read']).toContain("child('hostUid').val()");
@@ -44,7 +44,7 @@ describe('database.rules.json security structure', () => {
 
   it('locks player team and seatIndex mutations once room status is playing', () => {
     const doc = loadRules();
-    const playerRule = doc.rules.rooms.$code.public.players.$uid;
+    const playerRule = doc.rules.sequenceRooms.$code.public.players.$uid;
 
     expect(playerRule['.write']).toContain('auth.uid === $uid');
     expect(playerRule.team['.validate']).toContain("=== 'lobby'");
@@ -57,11 +57,11 @@ describe('database.rules.json security structure', () => {
 
   it('allows host migration only when current host is disconnected and scopes /actions/$uid', () => {
     const doc = loadRules();
-    const hostUidRule = doc.rules.rooms.$code.public.hostUid;
+    const hostUidRule = doc.rules.sequenceRooms.$code.public.hostUid;
     expect(hostUidRule['.write']).toContain("child('connected').val() === false");
     expect(hostUidRule['.write']).toContain('newData.val() === auth.uid');
 
-    const actionsRule = doc.rules.rooms.$code.actions.$uid;
+    const actionsRule = doc.rules.sequenceRooms.$code.actions.$uid;
     expect(actionsRule['.read']).toContain('auth.uid === $uid');
     expect(actionsRule['.read']).toContain("child('hostUid').val()");
     expect(actionsRule['.write']).toContain('auth.uid === $uid');

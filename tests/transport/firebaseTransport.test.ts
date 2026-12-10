@@ -167,7 +167,7 @@ describe('FirebaseClient & FirebaseTransport integration', () => {
     expect(mockState.callOrder[1]).toBe('getDatabase');
 
     // Seed private hand entry in RTDB store and submit action without cardCode/nonce
-    mockState.store.set(`rooms/${roomCode}/hands/${uid}/c0_9D`, {
+    mockState.store.set(`sequenceRooms/${roomCode}/hands/${uid}/c0_9D`, {
       id: 'c0_9D',
       code: '9D',
       nonce: 'secret-nonce-abc',
@@ -179,7 +179,7 @@ describe('FirebaseClient & FirebaseTransport integration', () => {
       target: { row: 0, col: 4 },
     });
 
-    const submitted = mockState.store.get(`rooms/${roomCode}/actions/${uid}`) as {
+    const submitted = mockState.store.get(`sequenceRooms/${roomCode}/actions/${uid}`) as {
       action: { cardId: string; cardCode?: string; nonce?: string; target: { row: number; col: number } };
     };
     expect(submitted.action).toEqual({
@@ -207,7 +207,7 @@ describe('FirebaseClient & FirebaseTransport integration', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     // Host switched to spectator and is online: no migration should fire
-    mockState.emit(`rooms/${roomCode}/public`, {
+    mockState.emit(`sequenceRooms/${roomCode}/public`, {
       roomCode,
       status: 'lobby',
       hostUid: 'host-spectator',
@@ -247,7 +247,7 @@ describe('FirebaseClient & FirebaseTransport integration', () => {
     expect(mockState.runTransaction).not.toHaveBeenCalled();
 
     // Now spectator-host disconnects: connected player claims host after 5s
-    mockState.emit(`rooms/${roomCode}/public`, {
+    mockState.emit(`sequenceRooms/${roomCode}/public`, {
       roomCode,
       status: 'lobby',
       hostUid: 'host-spectator',

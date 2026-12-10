@@ -2,7 +2,7 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "rooms": {
+    "sequenceRooms": {
       "$code": {
         "public": {
           ".read": "auth != null",
@@ -15,49 +15,49 @@
           },
           "players": {
             "$uid": {
-              ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())",
+              ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())",
               "team": {
-                ".validate": "newData.isString() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+                ".validate": "newData.isString() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
               },
               "seatIndex": {
-                ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+                ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
               },
               "handCount": {
-                ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+                ".validate": "newData.isNumber() && (newData.val() === data.val() || newData.parent().parent().parent().child('status').val() === 'lobby' || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
               },
               "connected": {
-                ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+                ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
               },
               "lastSeen": {
-                ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+                ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
               }
             }
           },
           "spectators": {
             "$uid": {
-              ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+              ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
             }
           },
           "reactions": {
             "$reactionId": {
-              ".write": "auth != null && ((newData.exists() && newData.child('uid').val() === auth.uid && (root.child('rooms').child($code).child('public').child('players').child(auth.uid).exists() || root.child('rooms').child($code).child('public').child('spectators').child(auth.uid).exists())) || (!newData.exists() && auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val()))"
+              ".write": "auth != null && ((newData.exists() && newData.child('uid').val() === auth.uid && (root.child('sequenceRooms').child($code).child('public').child('players').child(auth.uid).exists() || root.child('sequenceRooms').child($code).child('public').child('spectators').child(auth.uid).exists())) || (!newData.exists() && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()))"
             }
           }
         },
         "hands": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val()"
+            ".write": "auth != null && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()"
           }
         },
         "secret": {
-          ".read": "auth != null && auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val()",
-          ".write": "auth != null && auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val()"
+          ".read": "auth != null && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()",
+          ".write": "auth != null && auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val()"
         },
         "actions": {
           "$uid": {
-            ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())",
-            ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('rooms').child($code).child('public').child('hostUid').val())"
+            ".read": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())",
+            ".write": "auth != null && (auth.uid === $uid || auth.uid === root.child('sequenceRooms').child($code).child('public').child('hostUid').val())"
           }
         }
       }

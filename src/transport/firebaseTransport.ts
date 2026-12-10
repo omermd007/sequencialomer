@@ -235,7 +235,7 @@ export function createFirebaseTransport(): RoomTransport {
   async function fetchPublicState(code: string): Promise<PublicGameState> {
     const db = getRtdb();
     const snap = await withDbTimeout(
-      get(ref(db, `rooms/${code}/public`)),
+      get(ref(db, `sequenceRooms/${code}/public`)),
       `readPublic(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -257,7 +257,7 @@ export function createFirebaseTransport(): RoomTransport {
     let code = generateRoomCode();
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const existing = await withDbTimeout(
-        get(ref(db, `rooms/${code}/public`)),
+        get(ref(db, `sequenceRooms/${code}/public`)),
         'checkRoomCode',
         DB_TIMEOUT_MS,
       );
@@ -320,7 +320,7 @@ export function createFirebaseTransport(): RoomTransport {
     };
 
     await withDbTimeout(
-      set(ref(db, `rooms/${code}/public`), stripUndefined(initialPublic)),
+      set(ref(db, `sequenceRooms/${code}/public`), stripUndefined(initialPublic)),
       `createRoom(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -346,7 +346,7 @@ export function createFirebaseTransport(): RoomTransport {
         patch.avatar = input.avatar;
       }
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public/players/${uid}`), patch),
+        update(ref(db, `sequenceRooms/${code}/public/players/${uid}`), patch),
         `reconnectSeat(${code})`,
         DB_TIMEOUT_MS,
       );
@@ -369,7 +369,7 @@ export function createFirebaseTransport(): RoomTransport {
           state.series.startingSeatOffset,
         );
         await withDbTimeout(
-          update(ref(db, `rooms/${code}/public`), {
+          update(ref(db, `sequenceRooms/${code}/public`), {
             [`players/${uid}`]: null,
             [`spectators/${uid}`]: spectator,
             seatOrder: nextSeatOrder,
@@ -381,7 +381,7 @@ export function createFirebaseTransport(): RoomTransport {
       }
 
       await withDbTimeout(
-        set(ref(db, `rooms/${code}/public/spectators/${uid}`), spectator),
+        set(ref(db, `sequenceRooms/${code}/public/spectators/${uid}`), spectator),
         `joinSpectator(${code})`,
         DB_TIMEOUT_MS,
       );
@@ -427,7 +427,7 @@ export function createFirebaseTransport(): RoomTransport {
     }
 
     await withDbTimeout(
-      update(ref(db, `rooms/${code}/public`), updates),
+      update(ref(db, `sequenceRooms/${code}/public`), updates),
       `joinRoom(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -514,19 +514,19 @@ export function createFirebaseTransport(): RoomTransport {
         presenceKind = nextKind;
 
         if (nextKind === 'player') {
-          const connRef = ref(db, `rooms/${code}/public/players/${myUid}/connected`);
-          const seenRef = ref(db, `rooms/${code}/public/players/${myUid}/lastSeen`);
+          const connRef = ref(db, `sequenceRooms/${code}/public/players/${myUid}/connected`);
+          const seenRef = ref(db, `sequenceRooms/${code}/public/players/${myUid}/lastSeen`);
           const dConn = onDisconnect(connRef);
           const dSeen = onDisconnect(seenRef);
           activeDisconnectHandles.push(dConn, dSeen);
           void dConn.set(false).catch(() => {});
           void dSeen.set(serverTimestamp()).catch(() => {});
-          void update(ref(db, `rooms/${code}/public/players/${myUid}`), {
+          void update(ref(db, `sequenceRooms/${code}/public/players/${myUid}`), {
             connected: true,
             lastSeen: serverTimestamp(),
           }).catch(() => {});
         } else {
-          const specConnRef = ref(db, `rooms/${code}/public/spectators/${myUid}/connected`);
+          const specConnRef = ref(db, `sequenceRooms/${code}/public/spectators/${myUid}/connected`);
           const dSpec = onDisconnect(specConnRef);
           activeDisconnectHandles.push(dSpec);
           void dSpec.set(false).catch(() => {});
@@ -550,7 +550,7 @@ export function createFirebaseTransport(): RoomTransport {
       for (const [id] of toRemove) {
         updates[`reactions/${id}`] = null;
       }
-      await update(ref(db, `rooms/${code}/public`), updates).catch(() => {});
+      await update(ref(db, `sequenceRooms/${code}/public`), updates).catch(() => {});
     }
 
     async function advanceExpiredTurnAsHost(expectedUid: string, expectedTurn: number): Promise<void> {
@@ -575,7 +575,7 @@ export function createFirebaseTransport(): RoomTransport {
           : null;
 
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public`), {
+        update(ref(db, `sequenceRooms/${code}/public`), {
           currentSeatIndex: nextSeatIndex,
           turnNumber: latestPublic.turnNumber + 1,
           turnStartedAt: now,
@@ -639,7 +639,7 @@ export function createFirebaseTransport(): RoomTransport {
         }
 
         await withDbTimeout(
-          update(ref(db, `rooms/${code}`), stripUndefined(updates)),
+          update(ref(db, `sequenceRooms/${code}`), stripUndefined(updates)),
           `botTurn(${code})`,
           DB_TIMEOUT_MS,
         );
@@ -763,7 +763,7 @@ export function createFirebaseTransport(): RoomTransport {
           for (const queuedUid of Object.keys(latestActions)) {
             if (latestPublic.status !== 'playing' || queuedUid !== expectedUid) {
               delete latestActions[queuedUid];
-              await remove(ref(db, `rooms/${code}/actions/${queuedUid}`)).catch(() => {});
+              await remove(ref(db, `sequenceRooms/${code}/actions/${queuedUid}`)).catch(() => {});
             }
           }
 
@@ -800,7 +800,7 @@ export function createFirebaseTransport(): RoomTransport {
             }
 
             await withDbTimeout(
-              update(ref(db, `rooms/${code}`), stripUndefined(updates)),
+              update(ref(db, `sequenceRooms/${code}`), stripUndefined(updates)),
               `commitAction(${code})`,
               DB_TIMEOUT_MS,
             );
@@ -811,7 +811,7 @@ export function createFirebaseTransport(): RoomTransport {
               botHands: latestSecret.botHands,
             };
           } catch (err) {
-            await remove(ref(db, `rooms/${code}/actions/${expectedUid}`)).catch(() => {});
+            await remove(ref(db, `sequenceRooms/${code}/actions/${expectedUid}`)).catch(() => {});
             callbacks.onError?.(err instanceof Error ? err : new Error(String(err)));
           }
         } while (pendingActionRescan && !unsubscribed);
@@ -828,7 +828,7 @@ export function createFirebaseTransport(): RoomTransport {
       const db = getRtdb();
 
       const unsubSecret = onValue(
-        ref(db, `rooms/${code}/secret`),
+        ref(db, `sequenceRooms/${code}/secret`),
         (snap) => {
           if (unsubscribed) {
             return;
@@ -845,7 +845,7 @@ export function createFirebaseTransport(): RoomTransport {
       hostUnsubs.push(unsubSecret);
 
       const unsubActions = onValue(
-        ref(db, `rooms/${code}/actions`),
+        ref(db, `sequenceRooms/${code}/actions`),
         (snap) => {
           if (unsubscribed) {
             return;
@@ -918,7 +918,7 @@ export function createFirebaseTransport(): RoomTransport {
 
         const db = getRtdb();
         void withDbTimeout(
-          runTransaction(ref(db, `rooms/${code}/public/hostUid`), (currentHost) => {
+          runTransaction(ref(db, `sequenceRooms/${code}/public/hostUid`), (currentHost) => {
             if (currentHost !== staleHostUid) {
               return undefined;
             }
@@ -958,7 +958,7 @@ export function createFirebaseTransport(): RoomTransport {
         rootUnsubs.push(unsubConnected);
 
         const unsubPublic = onValue(
-          ref(db, `rooms/${code}/public`),
+          ref(db, `sequenceRooms/${code}/public`),
           (snap) => {
             if (unsubscribed) {
               return;
@@ -995,7 +995,7 @@ export function createFirebaseTransport(): RoomTransport {
         rootUnsubs.push(unsubPublic);
 
         const unsubHand = onValue(
-          ref(db, `rooms/${code}/hands/${uid}`),
+          ref(db, `sequenceRooms/${code}/hands/${uid}`),
           (snap) => {
             if (unsubscribed) {
               return;
@@ -1075,7 +1075,7 @@ export function createFirebaseTransport(): RoomTransport {
 
     await withDbTimeout(
       update(
-        ref(db, `rooms/${code}/public`),
+        ref(db, `sequenceRooms/${code}/public`),
         stripUndefined({
           config: nextConfig,
           players: nextPlayers,
@@ -1154,7 +1154,7 @@ export function createFirebaseTransport(): RoomTransport {
     );
 
     await withDbTimeout(
-      update(ref(db, `rooms/${code}/public`), updates),
+      update(ref(db, `sequenceRooms/${code}/public`), updates),
       `selectTeamAndSeat(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -1187,7 +1187,7 @@ export function createFirebaseTransport(): RoomTransport {
 
     if (state.players[uid]) {
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public/players/${uid}`), patch),
+        update(ref(db, `sequenceRooms/${code}/public/players/${uid}`), patch),
         `updateProfile(${code})`,
         DB_TIMEOUT_MS,
       );
@@ -1196,7 +1196,7 @@ export function createFirebaseTransport(): RoomTransport {
 
     if (state.spectators[uid]) {
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public/spectators/${uid}`), patch),
+        update(ref(db, `sequenceRooms/${code}/public/spectators/${uid}`), patch),
         `updateSpectatorProfile(${code})`,
         DB_TIMEOUT_MS,
       );
@@ -1249,7 +1249,7 @@ export function createFirebaseTransport(): RoomTransport {
 
     await withDbTimeout(
       update(
-        ref(db, `rooms/${code}/public`),
+        ref(db, `sequenceRooms/${code}/public`),
         stripUndefined({
           [`players/${botUid}`]: botSeat,
           seatOrder: buildAlternatingSeatOrder(
@@ -1281,7 +1281,7 @@ export function createFirebaseTransport(): RoomTransport {
     delete nextPlayers[targetUid];
 
     await withDbTimeout(
-      update(ref(db, `rooms/${code}/public`), {
+      update(ref(db, `sequenceRooms/${code}/public`), {
         [`players/${targetUid}`]: null,
         seatOrder: buildAlternatingSeatOrder(
           nextPlayers,
@@ -1323,7 +1323,7 @@ export function createFirebaseTransport(): RoomTransport {
     });
 
     await withDbTimeout(
-      update(ref(db, `rooms/${code}`), updates),
+      update(ref(db, `sequenceRooms/${code}`), updates),
       `dealMatch(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -1367,7 +1367,7 @@ export function createFirebaseTransport(): RoomTransport {
         nonce = nonce ?? found.nonce;
       } else {
         const cardSnap = await withDbTimeout(
-          get(ref(db, `rooms/${code}/hands/${myUid}/${action.cardId}`)),
+          get(ref(db, `sequenceRooms/${code}/hands/${myUid}/${action.cardId}`)),
           `readCard(${code})`,
           DB_TIMEOUT_MS,
         );
@@ -1400,7 +1400,7 @@ export function createFirebaseTransport(): RoomTransport {
           };
 
     await withDbTimeout(
-      set(ref(db, `rooms/${code}/actions/${myUid}`), {
+      set(ref(db, `sequenceRooms/${code}/actions/${myUid}`), {
         action: enrichedAction,
         submittedAt: serverTimestamp(),
       }),
@@ -1431,7 +1431,7 @@ export function createFirebaseTransport(): RoomTransport {
     };
 
     await withDbTimeout(
-      set(ref(db, `rooms/${code}/public/reactions/${id}`), stripUndefined(banter)),
+      set(ref(db, `sequenceRooms/${code}/public/reactions/${id}`), stripUndefined(banter)),
       `sendBanter(${code})`,
       DB_TIMEOUT_MS,
     );
@@ -1503,7 +1503,7 @@ export function createFirebaseTransport(): RoomTransport {
       }
 
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public`), updates),
+        update(ref(db, `sequenceRooms/${code}/public`), updates),
         `leaveLobby(${code})`,
         DB_TIMEOUT_MS,
       ).catch(() => {});
@@ -1528,7 +1528,7 @@ export function createFirebaseTransport(): RoomTransport {
     }
     if (Object.keys(updates).length > 0) {
       await withDbTimeout(
-        update(ref(db, `rooms/${code}/public`), updates),
+        update(ref(db, `sequenceRooms/${code}/public`), updates),
         `leaveGame(${code})`,
         DB_TIMEOUT_MS,
       ).catch(() => {});
