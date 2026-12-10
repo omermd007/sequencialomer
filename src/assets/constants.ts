@@ -3,6 +3,7 @@ import type {
   BoardStyleId,
   CardStyleId,
   ChipStyleId,
+  SoundboardId,
   TeamId,
   ThemeId,
 } from '../types';
@@ -225,4 +226,21 @@ export const BANTER_PHRASES: readonly BanterPhraseEntry[] = [
   { id: 'lucky-topdeck', text: 'Lucky top-deck! 🍀' },
   { id: 'watch-corners', text: 'Watch the corners! 👀' },
   { id: 'gg-wp', text: 'GG WP! 🤝' },
+] as const;
+
+export interface SoundboardEntry {
+  readonly id: SoundboardId;
+  readonly label: string;
+  readonly icon: string;
+}
+
+export const SOUNDBOARD_ITEMS: readonly SoundboardEntry[] = [
+  { id: 'airhorn', label: 'Airhorn', icon: '📯' },
+  { id: 'bruh', label: 'Bruh', icon: '💀' },
+  { id: 'sad-trombone', label: 'Sad Trombone', icon: '🎺' },
+  { id: 'vine-boom', label: 'Vine Boom', icon: '💥' },
+  { id: 'rimshot', label: 'Ba-Dum-Tss', icon: '🥁' },
+  { id: 'dramatic', label: 'Dun-Dun-DUUUN', icon: '😱' },
+  { id: 'evil-laugh', label: 'Evil Laugh', icon: '😈' },
+  { id: 'applause', label: 'Applause', icon: '👏' },
 ] as const;

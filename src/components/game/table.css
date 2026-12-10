@@ -872,6 +872,131 @@
   cursor: default;
 }
 
+.sheet-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sheet-tab-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sheet-tab-btn.is-active {
+  border-color: var(--accent-gold);
+  background: rgba(216, 179, 94, 0.18);
+  color: var(--accent-gold-bright);
+}
+
+.sheet-gif-panel,
+.sheet-sound-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sheet-gif-hint,
+.sheet-sound-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.sheet-gif-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.sheet-gif-tile {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.sheet-gif-tile:hover {
+  border-color: var(--accent-gold-bright);
+}
+
+.sheet-gif-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sheet-sound-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sheet-sound-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sheet-sound-btn:hover:not(:disabled) {
+  border-color: var(--accent-gold-bright);
+  background: rgba(216, 179, 94, 0.16);
+}
+
+.sheet-sound-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sheet-sound-btn__icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.dock-banter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-banter-pill--gif {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 8px 8px;
+  gap: 6px;
+  border-radius: 12px;
+}
+
+.dock-banter-gif {
+  width: 168px;
+  max-height: 116px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
 .sheet-emoji-grid {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));

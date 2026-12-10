@@ -15,6 +15,7 @@ export {
   TEAM_META,
   BANTER_EMOJIS,
   BANTER_PHRASES,
+  SOUNDBOARD_ITEMS,
   type AvatarCatalogEntry,
   type ThemeMeta,
   type BoardStyleMeta,
@@ -22,4 +23,5 @@ export {
   type ChipStyleMeta,
   type TeamMetaEntry,
   type BanterPhraseEntry,
+  type SoundboardEntry,
 } from './constants';

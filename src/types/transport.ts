@@ -37,7 +37,7 @@ export type ProfilePatch = {
 };
 
 export type BanterInput = {
-  kind: 'emoji' | 'phrase' | 'nudge';
+  kind: 'emoji' | 'phrase' | 'nudge' | 'gif' | 'sound';
   content: string;
   targetUid?: string;
   fromUid?: string;

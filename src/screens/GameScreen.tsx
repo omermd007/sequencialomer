@@ -201,12 +201,14 @@ export function GameScreen({
     prevTurnNumberRef.current = state.turnNumber;
     prevTurnUidRef.current = currentTurnUid;
 
-    // 3. Banter & nudge audio
+    // 3. Banter, soundboard & nudge audio
     for (const [id, reaction] of Object.entries(state.reactions)) {
       if (!seenReactionIdsRef.current.has(id)) {
         seenReactionIdsRef.current.add(id);
         if (reaction.kind === 'nudge') {
           soundEngine.playNudge();
+        } else if (reaction.kind === 'sound') {
+          soundEngine.playSoundboard(reaction.content);
         } else {
           soundEngine.playBanterPop();
         }

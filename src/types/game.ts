@@ -138,12 +138,22 @@ export type MatchAward = {
   valueLabel: string;
 };
 
+export type SoundboardId =
+  | 'airhorn'
+  | 'bruh'
+  | 'sad-trombone'
+  | 'vine-boom'
+  | 'rimshot'
+  | 'dramatic'
+  | 'evil-laugh'
+  | 'applause';
+
 export type BanterEvent = {
   id: string;
   uid: string;
   playerName: string;
   team: TeamId;
-  kind: 'emoji' | 'phrase' | 'nudge';
+  kind: 'emoji' | 'phrase' | 'nudge' | 'gif' | 'sound';
   content: string;
   targetUid?: string;
   timestamp: number;
