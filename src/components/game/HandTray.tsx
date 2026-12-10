@@ -133,9 +133,9 @@ export function HandTray({
                   aria-selected={isSelected}
                   aria-label={describeCard(card.code, isDead)}
                   className="hand-card__btn"
-                  disabled={disabled || !isMyTurn}
+                  disabled={disabled}
                   onClick={() => {
-                    if (!disabled && isMyTurn) {
+                    if (!disabled) {
                       if (canSwapDead && isSelected) {
                         onSwapDead(card);
                       } else {

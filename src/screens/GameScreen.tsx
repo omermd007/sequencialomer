@@ -73,6 +73,10 @@ export function GameScreen({
     currentTurnUid === myUid &&
     activeReplayIndex === null;
 
+  // Allow selecting a card to preview legal slots while waiting for your turn.
+  const canPreview =
+    state.status === 'playing' && !isSpectator && myUid !== null && activeReplayIndex === null;
+
   const selectedCard = useMemo(
     () => hand.find((c) => c.id === selectedCardId) ?? null,
     [hand, selectedCardId],
@@ -80,12 +84,12 @@ export function GameScreen({
 
   // Clear selection if card disappeared from hand, turn changed, or replay started
   useEffect(() => {
-    if (!selectedCard || !isMyTurn) {
+    if (!selectedCard || !canPreview) {
       if (selectedCardId !== null) {
         setSelectedCardId(null);
       }
     }
-  }, [selectedCard, selectedCardId, isMyTurn]);
+  }, [selectedCard, selectedCardId, canPreview]);
 
   // Reset replay scrubber when a new game starts
   useEffect(() => {
@@ -95,7 +99,7 @@ export function GameScreen({
   }, [state.status, activeReplayIndex]);
 
   const legalTargetKeys = useMemo(() => {
-    if (!isMyTurn || !selectedCard || !myUid) {
+    if (!canPreview || !selectedCard || !myUid) {
       return new Set<string>();
     }
     const mySeat = state.players[myUid];
@@ -104,7 +108,7 @@ export function GameScreen({
     }
     const targets = getLegalTargets(selectedCard.code, mySeat.team, state.chips);
     return new Set(targets.map((c) => coordKey(c)));
-  }, [isMyTurn, selectedCard, myUid, state.players, state.chips]);
+  }, [canPreview, selectedCard, myUid, state.players, state.chips]);
 
   const replayFrames = useMemo(
     () => (state.status === 'finished' ? buildReplayFrames(state.moveHistory) : []),
@@ -250,7 +254,7 @@ export function GameScreen({
 
   const handleSelectCard = (card: CardInstance): void => {
     soundEngine.unlock();
-    if (!isMyTurn || submitting) return;
+    if (!canPreview || submitting) return;
     if (selectedCardId === card.id) {
       setSelectedCardId(null);
       return;
