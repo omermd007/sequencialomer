@@ -61,7 +61,7 @@ export function GameBoard({
     const prev = prevChipsRef.current;
     prevChipsRef.current = state.chips;
     const move = state.lastMove;
-    if (!move || move.type !== jack-remove || !move.target) {
+    if (!move || move.type !== 'jack-remove' || !move.target) {
       return;
     }
     const key = coordKey(move.target);
