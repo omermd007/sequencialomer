@@ -455,6 +455,7 @@ export function createFirebaseTransport(): RoomTransport {
     let selfClockTimer: ReturnType<typeof setTimeout> | null = null;
     let hostMigrationTimer: ReturnType<typeof setTimeout> | null = null;
     let hostMigrationTarget: string | null = null;
+    let hostRetryTimer: ReturnType<typeof setTimeout> | null = null;
     let hostDealerActive = false;
 
     const rootUnsubs: Array<() => void> = [];
@@ -474,6 +475,7 @@ export function createFirebaseTransport(): RoomTransport {
     }
 
     function teardownHostDealer(): void {
+      hostRetryTimer = clearTimer(hostRetryTimer);
       if (!hostDealerActive) {
         return;
       }
@@ -555,7 +557,7 @@ export function createFirebaseTransport(): RoomTransport {
     }
 
     async function advanceExpiredTurnAsHost(expectedUid: string, expectedTurn: number): Promise<void> {
-      if (unsubscribed || !myUid || !latestPublic || !secretLoaded) {
+      if (unsubscribed || !myUid || !latestPublic) {
         return;
       }
       if (latestPublic.hostUid !== myUid || latestPublic.status !== 'playing') {
@@ -685,7 +687,6 @@ export function createFirebaseTransport(): RoomTransport {
         unsubscribed ||
         !myUid ||
         !latestPublic ||
-        !secretLoaded ||
         latestPublic.hostUid !== myUid ||
         latestPublic.status !== 'playing'
       ) {
@@ -700,6 +701,9 @@ export function createFirebaseTransport(): RoomTransport {
       const expectedTurn = latestPublic.turnNumber;
 
       if (activeSeat?.isBot) {
+        if (!secretLoaded) {
+          return;
+        }
         botTimer = setTimeout(() => {
           botTimer = null;
           void executeBotTurn(activeUid, expectedTurn);
@@ -764,26 +768,40 @@ export function createFirebaseTransport(): RoomTransport {
             unsubscribed ||
             !myUid ||
             !latestPublic ||
-            !latestSecret ||
-            !secretLoaded ||
             latestPublic.hostUid !== myUid ||
+            latestPublic.status !== 'playing' ||
             !latestActions
           ) {
             break;
           }
 
           const db = getRtdb();
+          if (!latestSecret || !secretLoaded) {
+            try {
+              const snap = await withDbTimeout(
+                get(ref(db, `sequenceRooms/${code}/secret`)),
+                `fetchSecret(${code})`,
+                DB_TIMEOUT_MS,
+              );
+              latestSecret = normalizeSecretState(snap.val());
+              secretLoaded = true;
+            } catch (err) {
+              callbacks.onError?.(err instanceof Error ? err : new Error(String(err)));
+              break;
+            }
+          }
+
           const expectedUid = latestPublic.seatOrder[latestPublic.currentSeatIndex];
 
-          // Clear out-of-turn or stale actions cleanly
+          // Clear out-of-turn or stale actions cleanly once match is playing
           for (const queuedUid of Object.keys(latestActions)) {
-            if (latestPublic.status !== 'playing' || queuedUid !== expectedUid) {
+            if (queuedUid !== expectedUid) {
               delete latestActions[queuedUid];
               await remove(ref(db, `sequenceRooms/${code}/actions/${queuedUid}`)).catch(() => {});
             }
           }
 
-          if (latestPublic.status !== 'playing' || !expectedUid) {
+          if (!expectedUid) {
             continue;
           }
 
@@ -836,6 +854,19 @@ export function createFirebaseTransport(): RoomTransport {
       }
     }
 
+    function scheduleHostDealerRetry(): void {
+      if (unsubscribed || hostRetryTimer !== null) {
+        return;
+      }
+      teardownHostDealer();
+      hostRetryTimer = setTimeout(() => {
+        hostRetryTimer = null;
+        if (!unsubscribed && myUid && latestPublic && latestPublic.hostUid === myUid) {
+          ensureHostDealer();
+        }
+      }, 1500);
+    }
+
     function ensureHostDealer(): void {
       if (hostDealerActive || unsubscribed || !myUid) {
         return;
@@ -856,6 +887,7 @@ export function createFirebaseTransport(): RoomTransport {
         },
         (err) => {
           callbacks.onError?.(err);
+          scheduleHostDealerRetry();
         },
       );
       hostUnsubs.push(unsubSecret);
@@ -873,6 +905,7 @@ export function createFirebaseTransport(): RoomTransport {
         },
         (err) => {
           callbacks.onError?.(err);
+          scheduleHostDealerRetry();
         },
       );
       hostUnsubs.push(unsubActions);
@@ -966,6 +999,11 @@ export function createFirebaseTransport(): RoomTransport {
             callbacks.onConnectionChange?.('connected');
             presenceKind = null;
             syncPresenceHooks();
+            if (latestPublic && latestPublic.hostUid === uid) {
+              ensureHostDealer();
+              scheduleHostWatchdogs();
+              void processQueuedActions();
+            }
           } else {
             const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
             callbacks.onConnectionChange?.(offline ? 'offline' : 'reconnecting');
@@ -1001,6 +1039,7 @@ export function createFirebaseTransport(): RoomTransport {
             scheduleSelfShotClock();
             if (normalized.hostUid === uid) {
               scheduleHostWatchdogs();
+              void processQueuedActions();
               void pruneReactionsIfNeeded(normalized);
             }
           },

@@ -38,6 +38,7 @@ export type GameScreenProps = {
   forceHost?: boolean;
   disableMoves?: boolean;
   forceBypassLandscapeGate?: boolean;
+  syncError?: string | null;
 };
 
 export function GameScreen({
@@ -58,11 +59,18 @@ export function GameScreen({
   forceHost = false,
   disableMoves = false,
   forceBypassLandscapeGate = false,
+  syncError = null,
 }: GameScreenProps) {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [activeReplayIndex, setActiveReplayIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (syncError) {
+      setActionError(syncError);
+    }
+  }, [syncError]);
   const [showVictoryOverlay, setShowVictoryOverlay] = useState<boolean>(
     () => state.status === 'finished',
   );

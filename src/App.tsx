@@ -286,6 +286,7 @@ function RoomRoute({ roomCode, transport, profile, onUpdateProfile }: RoomRouteP
       myUid={myUid}
       isSpectator={isSpectator}
       connectionStatus={connectionStatus}
+      syncError={error?.message ?? null}
       theme={profile.theme}
       onChangeTheme={(nextTheme: ThemeId) => onUpdateProfile({ theme: nextTheme })}
       onPlayCard={(card: CardInstance, target: Coord) =>
