@@ -667,6 +667,7 @@ class TabletopSoundEngine implements SoundEngine {
       'dramatic',
       'evil-laugh',
       'applause',
+      'chicken-scream',
     ]);
     if (!allowed.has(id)) {
       this.playBanterPop();

@@ -243,4 +243,5 @@ export const SOUNDBOARD_ITEMS: readonly SoundboardEntry[] = [
   { id: 'dramatic', label: 'Dun-Dun-DUUUN', icon: '😱' },
   { id: 'evil-laugh', label: 'Evil Laugh', icon: '😈' },
   { id: 'applause', label: 'Applause', icon: '👏' },
+  { id: 'chicken-scream', label: 'Chicken Scream', icon: '🐔' },
 ] as const;

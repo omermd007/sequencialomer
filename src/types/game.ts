@@ -146,7 +146,8 @@ export type SoundboardId =
   | 'rimshot'
   | 'dramatic'
   | 'evil-laugh'
-  | 'applause';
+  | 'applause'
+  | 'chicken-scream';
 
 export type BanterEvent = {
   id: string;
