@@ -2,6 +2,7 @@ import {
   applyPlayerAction,
   buildAlternatingSeatOrder,
   chooseBotAction,
+  csprngInt,
   dealNewMatch,
   generateRoomCode,
   getSequencesToWin,
@@ -798,7 +799,19 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
       throw new Error('Every active team needs at least 1 seated player or bot.');
     }
 
-    const dealt = await dealNewMatch(room.publicState);
+    const playerCount = Math.max(1, Object.keys(room.publicState.players).length);
+    const baseState: PublicGameState =
+      room.publicState.series.gamesPlayed === 0
+        ? {
+            ...room.publicState,
+            series: {
+              ...room.publicState.series,
+              startingSeatOffset: csprngInt(playerCount),
+            },
+          }
+        : room.publicState;
+
+    const dealt = await dealNewMatch(baseState);
     room.publicState = dealt.publicState;
     room.secret = dealt.secret;
     room.handsByUid = dealt.handsByUid;
@@ -875,6 +888,7 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
     }
 
     const resetSeries = room.publicState.series.seriesWinner !== null;
+    const playerCount = Math.max(1, Object.keys(room.publicState.players).length);
     const nextBase: PublicGameState = {
       ...room.publicState,
       series: resetSeries
@@ -882,7 +896,7 @@ export function createLocalBroadcastTransport(options?: { uid?: string }): RoomT
             format: room.publicState.config.seriesLength,
             gamesPlayed: 0,
             wins: { blue: 0, red: 0, green: 0 },
-            startingSeatOffset: 0,
+            startingSeatOffset: csprngInt(playerCount),
             seriesWinner: null,
           }
         : room.publicState.series,

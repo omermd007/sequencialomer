@@ -13,6 +13,7 @@ import {
   applyPlayerAction,
   buildAlternatingSeatOrder,
   chooseBotAction,
+  csprngInt,
   dealNewMatch,
   findNextActiveSeatIndex,
   generateRoomCode,
@@ -1399,7 +1400,19 @@ export function createFirebaseTransport(): RoomTransport {
       throw new Error('Every active team needs at least 1 seated player or bot.');
     }
 
-    await dealAndCommitMatch(state, code);
+    const playerCount = Math.max(1, Object.keys(state.players).length);
+    const nextBase: PublicGameState =
+      state.series.gamesPlayed === 0
+        ? {
+            ...state,
+            series: {
+              ...state.series,
+              startingSeatOffset: csprngInt(playerCount),
+            },
+          }
+        : state;
+
+    await dealAndCommitMatch(nextBase, code);
   }
 
   async function submitGameAction(
@@ -1505,6 +1518,7 @@ export function createFirebaseTransport(): RoomTransport {
     }
 
     const resetSeries = state.series.seriesWinner !== null;
+    const playerCount = Math.max(1, Object.keys(state.players).length);
     const nextBase: PublicGameState = {
       ...state,
       series: resetSeries
@@ -1512,7 +1526,7 @@ export function createFirebaseTransport(): RoomTransport {
             format: state.config.seriesLength,
             gamesPlayed: 0,
             wins: { blue: 0, red: 0, green: 0 },
-            startingSeatOffset: 0,
+            startingSeatOffset: csprngInt(playerCount),
             seriesWinner: null,
           }
         : state.series,
