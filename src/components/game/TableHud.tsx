@@ -94,6 +94,114 @@ function seriesFormatLabel(format: 0 | 1 | 3 | 5): string {
   return 'Single';
 }
 
+function SwipeableBanterToast({
+  reaction,
+  onDismiss,
+}: {
+  reaction: BanterEvent;
+  onDismiss: (id: string) => void;
+}): React.JSX.Element {
+  const isGif = reaction.kind === 'gif' && isAllowedGifUrl(reaction.content);
+  const startRef = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    startRef.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ dx: 0, dy: 0 });
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>): void => {
+    const start = startRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = Math.max(0, e.clientY - start.y);
+    setDrag({ dx, dy });
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>): void => {
+    const start = startRef.current;
+    if (!start || start.pointerId !== e.pointerId) return;
+    startRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    const dx = e.clientX - start.x;
+    const dy = Math.max(0, e.clientY - start.y);
+    if (Math.abs(dx) >= 48 || dy >= 42) {
+      onDismiss(reaction.id);
+      return;
+    }
+    setDrag(null);
+  };
+
+  const dragDist = drag ? Math.hypot(drag.dx, drag.dy) : 0;
+  const dragStyle: React.CSSProperties = {
+    borderColor: TEAM_META[reaction.team]?.hex ?? 'var(--accent-gold)',
+    ...(drag
+      ? {
+          animation: 'none',
+          transform: `translate3d(${drag.dx}px, ${drag.dy}px, 0)`,
+          opacity: Math.max(0.15, 1 - dragDist / 140),
+        }
+      : {}),
+  };
+
+  return (
+    <div
+      className={`dock-banter-pill${
+        reaction.kind === 'emoji'
+          ? ' dock-banter-pill--emoji'
+          : isGif
+            ? ' dock-banter-pill--gif'
+            : reaction.kind === 'sound'
+              ? ' dock-banter-pill--sound'
+              : ''
+      }${drag ? ' is-dragging' : ''}`}
+      style={dragStyle}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+    >
+      <div className="dock-banter-row">
+        <span
+          className="dock-banter-dot"
+          style={{ backgroundColor: TEAM_META[reaction.team]?.hex }}
+          aria-hidden="true"
+        />
+        <span className="dock-banter-sender">{reaction.playerName}:</span>
+        {!isGif && (
+          <span className="dock-banter-content">
+            {reaction.kind === 'sound' ? formatSoundLabel(reaction.content) : reaction.content}
+          </span>
+        )}
+        {isGif && (
+          <button
+            type="button"
+            className="dock-banter-dismiss"
+            onClick={() => onDismiss(reaction.id)}
+            aria-label="Dismiss GIF"
+            title="Dismiss (or swipe away)"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+      {isGif && (
+        <img
+          src={reaction.content}
+          alt={`${reaction.playerName} sent a reaction GIF`}
+          className="dock-banter-gif"
+          draggable={false}
+          loading="eager"
+        />
+      )}
+    </div>
+  );
+}
+
 export function TableHud({
   state,
   myUid,
@@ -349,51 +457,19 @@ export function TableHud({
     onSendBanter({ kind: 'sound', content: soundId });
   };
 
+  const handleDismissReaction = (id: string): void => {
+    reactionArrivalRef.current.set(id, 0);
+    setActiveReactions((prev) => prev.filter((r) => r.id !== id));
+  };
+
   return (
     <>
-      {/* Floating Banter Toast Stack (anchored cleanly above the bottom dock, never clips!) */}
+      {/* Floating Banter Toast Stack (swipe left/right/down or tap ✕ to dismiss!) */}
       {activeReactions.length > 0 && (
         <div className="dock-banter-toasts" aria-live="polite">
-          {activeReactions.map((r) => {
-            const isGif = r.kind === 'gif' && isAllowedGifUrl(r.content);
-            return (
-              <div
-                key={r.id}
-                className={`dock-banter-pill${
-                  r.kind === 'emoji'
-                    ? ' dock-banter-pill--emoji'
-                    : isGif
-                      ? ' dock-banter-pill--gif'
-                      : r.kind === 'sound'
-                        ? ' dock-banter-pill--sound'
-                        : ''
-                }`}
-                style={{ borderColor: TEAM_META[r.team]?.hex ?? 'var(--accent-gold)' }}
-              >
-                <div className="dock-banter-row">
-                  <span
-                    className="dock-banter-dot"
-                    style={{ backgroundColor: TEAM_META[r.team]?.hex }}
-                    aria-hidden="true"
-                  />
-                  <span className="dock-banter-sender">{r.playerName}:</span>
-                  {!isGif && (
-                    <span className="dock-banter-content">
-                      {r.kind === 'sound' ? formatSoundLabel(r.content) : r.content}
-                    </span>
-                  )}
-                </div>
-                {isGif && (
-                  <img
-                    src={r.content}
-                    alt={`${r.playerName} sent a reaction GIF`}
-                    className="dock-banter-gif"
-                    loading="eager"
-                  />
-                )}
-              </div>
-            );
-          })}
+          {activeReactions.map((r) => (
+            <SwipeableBanterToast key={r.id} reaction={r} onDismiss={handleDismissReaction} />
+          ))}
         </div>
       )}
 

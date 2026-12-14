@@ -683,7 +683,39 @@
   gap: 6px;
   font-size: 0.8rem;
   color: var(--text-primary);
-  animation: banter-float 3.8s ease forwards;
+  animation: banter-float 4.8s ease forwards;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: transform 160ms ease-out, opacity 160ms ease-out;
+}
+
+.dock-banter-pill.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.dock-banter-dismiss {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.dock-banter-dismiss:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-gold);
 }
 
 .dock-banter-pill--emoji .dock-banter-content {
@@ -979,6 +1011,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
 }
 
 .dock-banter-pill--gif {
