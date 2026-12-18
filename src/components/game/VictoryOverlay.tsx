@@ -214,16 +214,21 @@ export function VictoryOverlay({
     }
 
     let rafId = 0;
-    let lastTime = performance.now();
+    const startTime = performance.now();
+    let lastTime = startTime;
+    const CONFETTI_DURATION_MS = 6500;
 
     const loop = (now: number): void => {
       const dt = Math.min(32, Math.max(8, now - lastTime)) / 16.67;
       lastTime = now;
+      const spawning = now - startTime < CONFETTI_DURATION_MS;
 
       ctx.clearRect(0, 0, width, height);
 
+      let aliveCount = 0;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
+        if (p.alpha <= 0) continue;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         p.vx *= 0.992;
@@ -232,13 +237,25 @@ export function VictoryOverlay({
         p.tumblePhase += p.tumbleSpeed * dt;
 
         if (p.y > height + 24 || p.x < -30 || p.x > width + 30) {
-          particles[i] = createParticle(width, height, teamColors, false);
+          if (spawning) {
+            particles[i] = createParticle(width, height, teamColors, false);
+            aliveCount += 1;
+            drawParticle(particles[i]);
+          } else {
+            p.alpha = 0;
+          }
+          continue;
         }
 
-        drawParticle(particles[i]);
+        aliveCount += 1;
+        drawParticle(p);
       }
 
-      rafId = window.requestAnimationFrame(loop);
+      if (aliveCount > 0) {
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
     };
 
     rafId = window.requestAnimationFrame(loop);

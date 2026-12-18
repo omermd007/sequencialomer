@@ -253,7 +253,7 @@ export function TableHud({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [openSheet]);
 
-  // Shot-clock countdown ticker
+  // Shot-clock countdown ticker (updates React at most once per second instead of 60fps rAF)
   useEffect(() => {
     const turnKey = `${state.roomCode}:${state.turnNumber}:${state.currentSeatIndex}:${state.turnDeadlineAt ?? 'none'}`;
     if (lastTurnKeyRef.current !== turnKey) {
@@ -265,23 +265,24 @@ export function TableHud({
       return;
     }
 
-    let rafId = 0;
-    const tick = (): void => {
+    let lastRenderedSec = -1;
+    const syncClock = (): void => {
       const current = Date.now();
-      setNowMs(current);
-      if (state.turnDeadlineAt !== null) {
-        const remainingMs = Math.max(0, state.turnDeadlineAt - current);
-        const remainingSec = Math.ceil(remainingMs / 1000);
-        if (remainingSec > 0 && remainingSec < 5 && lastTickSecRef.current !== remainingSec) {
-          lastTickSecRef.current = remainingSec;
-          soundEngine.playTickWarning();
-        }
+      const remainingMs = Math.max(0, (state.turnDeadlineAt ?? current) - current);
+      const remainingSec = Math.ceil(remainingMs / 1000);
+      if (remainingSec !== lastRenderedSec) {
+        lastRenderedSec = remainingSec;
+        setNowMs(current);
       }
-      rafId = window.requestAnimationFrame(tick);
+      if (remainingSec > 0 && remainingSec < 5 && lastTickSecRef.current !== remainingSec) {
+        lastTickSecRef.current = remainingSec;
+        soundEngine.playTickWarning();
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
+    syncClock();
+    const timerId = window.setInterval(syncClock, 250);
+    return () => window.clearInterval(timerId);
   }, [state.currentSeatIndex, state.roomCode, state.status, state.turnDeadlineAt, state.turnNumber]);
 
   // Ephemeral floating banter reactions
