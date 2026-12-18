@@ -168,6 +168,17 @@ describe('LocalBroadcastTransport', () => {
     await host.startGame(roomCode);
     expect(state?.status).toBe('playing');
 
+    // Game 1 starter is randomized; if the bot starts first, wait for it to finish Turn 1
+    if (state!.seatOrder[state!.currentSeatIndex] !== 'bot-host') {
+      await vi.waitFor(
+        () => {
+          expect(state!.seatOrder[state!.currentSeatIndex]).toBe('bot-host');
+        },
+        { timeout: 2500 },
+      );
+    }
+
+    const turnBeforeHost = state!.turnNumber;
     const playable = hand.find((c) => getLegalTargets(c.code, 'blue', state!.chips).length > 0)!;
     const target = getLegalTargets(playable.code, 'blue', state!.chips)[0];
     await host.submitGameAction(roomCode, {
@@ -176,13 +187,13 @@ describe('LocalBroadcastTransport', () => {
       target,
     });
 
-    expect(state!.turnNumber).toBe(2);
+    expect(state!.turnNumber).toBe(turnBeforeHost + 1);
     const botUid = state!.seatOrder[state!.currentSeatIndex];
     expect(state!.players[botUid]?.isBot).toBe(true);
 
     await vi.waitFor(
       () => {
-        expect(state!.turnNumber).toBe(3);
+        expect(state!.turnNumber).toBe(turnBeforeHost + 2);
         expect(state!.seatOrder[state!.currentSeatIndex]).toBe('bot-host');
       },
       { timeout: 2500 },
